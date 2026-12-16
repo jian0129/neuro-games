@@ -190,7 +190,39 @@ body.fever .gauge i{background:linear-gradient(90deg,#FF8FA3,#FFD966,#7BD3A8,#7F
 .rank li.me{background:#F1EAFF}
 .rank .no{font-family:'Jua';font-size:22px;text-align:center}
 .rank .pts{font-family:'Jua';font-size:20px;color:var(--pk);white-space:nowrap}
-@media(max-width:820px){.dex,.subgrid{grid-template-columns:minmax(0,1fr)}}
+/* 개념 미리보기 · 카드 앨범 · 카드 복습 */
+.study{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.snote{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
+.own{margin:10px 0 0;font-size:15px;color:var(--pu);font-family:'Jua'}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+.dots i{width:9px;height:9px;border-radius:999px;background:#E6D6C2}.dots i.on{background:var(--pu);width:22px}
+.mini .rg{cursor:inherit}.mini .rg:not(.sel){opacity:.28}.mini .halo{display:none}
+.studyrow{margin-top:18px}.studyrow .row{justify-content:flex-start;margin-top:10px}
+.chip2{border:0;border-radius:14px;padding:8px 14px;min-height:44px;font-family:'Jua';font-size:16px;background:#FFFBF5;box-shadow:0 3px 0 var(--sh);border-left:7px solid var(--c)}
+.chip2 small{color:var(--sub);font-size:13px;margin-left:4px}
+.tabs button small{font-size:12px;opacity:.75;margin-left:3px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;margin-top:12px}
+.fc{border:0;padding:0;background:none;perspective:900px;height:270px;text-align:left}
+.fi{position:relative;display:block;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flipped .fi{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;background:#fff;box-shadow:0 5px 0 var(--sh);border:4px solid var(--c);display:flex;flex-direction:column;padding:10px 12px;overflow:hidden}
+.fb{transform:rotateY(180deg);overflow:auto;font-size:13px;line-height:1.45;background:#FFFCF7}
+.ft{font-family:'Jua';font-size:19px;line-height:1.2}
+.ff svg{flex:1;width:100%;min-height:0;margin:6px 0}
+.fe{font-size:12px;color:var(--sub)}
+.fb b{font-family:'Jua';font-weight:400;font-size:17px;display:block}
+.fb .k{display:block;color:var(--sub);font-size:12px;margin-top:5px}
+.fb .x{display:block;margin-top:6px;background:#F6F0FF;border-radius:10px;padding:6px 8px}
+.fc.no .ff,.fc.no .fb{border-color:#DDD0C0}.fc.no .ff{background:#F5EEE5}.fc.no svg{filter:grayscale(1) opacity(.45)}
+.cpop{position:fixed;top:16px;right:16px;z-index:60;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(61,47,92,.25);padding:12px 16px;display:flex;flex-direction:column;gap:6px;animation:cin .5s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.cpop.out{transition:.4s;opacity:0;transform:translateX(40px)}
+@keyframes cin{from{transform:translateX(130%) rotate(10deg)}}
+.cpt{font-family:'Jua';font-size:18px;color:var(--pk)}
+.cpc{display:flex;align-items:center;gap:8px;font-family:'Jua';font-size:17px}.cpc i{width:22px;height:30px;border-radius:5px;background:var(--c);border:2px solid var(--ink)}
+.crsvg{width:100%;height:auto;max-height:46vh;display:block;margin:6px auto 0}
+.crfb{margin-top:12px}
+@media(max-width:820px){.dex,.subgrid,.study{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.album{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fc{height:230px}}
 @media(max-width:600px){.hud{grid-template-columns:minmax(0,1fr) auto}.hud .mid{grid-column:1/-1;order:3}.item{width:48px;height:48px}.node{width:92px}.node .disc{width:56px;height:56px;font-size:22px;border-width:4px}.node b{font-size:13px}.nuro .bub{display:none}.btn{font-size:18px;padding:0 16px}.opts{grid-template-columns:minmax(0,1fr)}.map{padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}.map svg.path{display:none}.node{position:static;transform:none;width:auto}}
 </style>
 
@@ -323,7 +355,7 @@ const ACH={first:['첫 발걸음','스테이지 처음 클리어'],perfect:['완
 const CHEER=['좋았어!','천재인데?','뉴런이 반짝반짝!','완벽해!','시냅스 연결 성공!','그거야!'];
 const OOPS=['괜찮아, 해설 보고 가자!','아깝다! 다음엔 맞힐 거야','틀려야 기억에 남아!'];
 
-let SV={stars:[0,0,0,0,0,0],best:[0,0,0,0,0,0],dex:{},ach:{},wr:{},mute:false,music:true,diff:'normal'};
+let SV={stars:[0,0,0,0,0,0],best:[0,0,0,0,0,0],dex:{},ach:{},wr:{},seen:{},mute:false,music:true,diff:'normal'};
 try{const s=JSON.parse(localStorage.getItem('brainmap_save_v3')||'null');if(s)SV=Object.assign(SV,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('brainmap_save_v3',JSON.stringify(SV))}catch(e){}};
 
@@ -409,8 +441,8 @@ function title(){
  app.innerHTML=`<div class="title"><div class="row" style="justify-content:space-between"><a class="icon" href="./index.html" aria-label="게임 고르기로">${IC.home}홈</a><span style="display:flex;gap:12px"><button class="icon" data-a="music" aria-pressed="${SV.music}" aria-label="배경음악">${IC.note}음악</button><button class="icon" data-a="mute" aria-pressed="${!SV.mute}" aria-label="효과음">${IC.spk}효과음</button></span></div>
 <svg class="hero" viewBox="20 20 380 280" aria-hidden="true">${board('lat')}<g transform="translate(316,28)">${NURO('happy',62)}</g></svg>
 <h1>뇌 지도 탐험</h1><p class="tag">뉴로와 함께 뇌 구석구석과 EEG 전극을 모험하자!</p>
-<div class="meta"><span class="chip">★ ${tot} / ${ST.length*3}</span><span class="chip">도감 ${dexCount()} / ${IDS.length}</span><span class="chip">업적 ${Object.keys(SV.ach).length} / ${Object.keys(ACH).length}</span></div>
-<div class="row"><button class="btn p" data-a="map" style="min-width:220px">모험 시작</button><button class="btn" data-a="dex">도감</button><button class="btn" data-a="rank">내 기록</button></div></div>`;
+<div class="meta"><span class="chip">★ ${tot} / ${ST.length*3}</span><span class="chip">카드 ${dexCount()} / ${IDS.length}</span><span class="chip">업적 ${Object.keys(SV.ach).length} / ${Object.keys(ACH).length}</span></div>
+<div class="row"><button class="btn p" data-a="map" style="min-width:220px">모험 시작</button><button class="btn" data-a="dex">카드 앨범</button><button class="btn" data-a="rank">내 기록</button></div></div>`;
  app.querySelectorAll('.hero .rg').forEach(e=>{e.removeAttribute('tabindex');e.removeAttribute('role');e.style.cursor='default'});
 }
 function map(){
@@ -420,23 +452,82 @@ function map(){
 <div class="diff" role="group" aria-label="난이도">${Object.entries(DIFF).map(([k,d])=>`<button data-df="${k}" aria-pressed="${SV.diff===k}">${d.n}</button>`).join('')}</div></div>
 <div class="map"><svg class="path" viewBox="0 0 100 56" aria-hidden="true"><path d="M9 40 C17 40 17 17 25 17 C33 17 33 40 41 40 C49 40 49 17 57 17 C65 17 65 40 73 40 C81 40 82 17 90 17" fill="none" stroke="#F0DCC4" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><circle cx="5" cy="8" r="3.4" fill="#FFE3EA"/><circle cx="95" cy="48" r="4.4" fill="#E9E2FF"/><circle cx="49" cy="50" r="2.6" fill="#DFF5E8"/><circle cx="66" cy="6" r="2.4" fill="#FFF0C2"/></svg>
 ${ST.map((s,i)=>`<button class="node ${open(i)?'':'lock'} ${i===cur?'cur':''}" style="left:${s.x}%;top:${s.y}%" data-st="${i}" ${open(i)?'':'disabled'} aria-label="${esc(s.n)}${open(i)?'':' (잠김)'}"><div class="disc" style="background:${s.c}">${open(i)?(s.v==='boss'?'!':i+1):IC.lock}</div><b>${esc(s.n)}</b><div class="stars">${starStr(SV.stars[i])}</div></button>`).join('')}</div>
+<div class="card studyrow"><h3 style="font-size:20px">개념 미리보기</h3><p style="margin:4px 0 0;color:var(--sub);font-size:15px">게임 전에 스테이지에 나오는 부위를 카드로 먼저 공부해요. 처음 들어가는 스테이지에서는 자동으로 열려요.</p>
+<div class="row">${ST.slice(0,5).map((s,i)=>`<button class="chip2" data-study="${i}" style="--c:${s.c}">${i+1}. ${esc(s.n)}<small>${stagePairs(i).length}장</small></button>`).join('')}</div></div>
 <div class="subgrid"><div class="card"><h3 style="font-size:20px">오답 노트</h3><p style="margin:6px 0 12px;color:var(--sub);font-size:15px">${w.length?`자주 틀린 부위 ${w.length}곳을 모아 복습해요. 맞히면 목록에서 줄어들어요.`:'아직 틀린 부위가 없어요. 스테이지를 플레이하면 여기에 모여요.'}</p>
 <button class="btn p" data-a="review" ${w.length?'':'disabled'} style="width:100%">복습 시작 ${w.length?`(${w.length})`:''}</button>
-<div class="row" style="margin-top:12px;justify-content:stretch"><button class="btn" data-a="dex" style="flex:1">도감</button><button class="btn" data-a="rank" style="flex:1">내 기록</button></div></div>
+<div class="row" style="margin-top:12px;justify-content:stretch"><button class="btn" data-a="dex" style="flex:1">카드 앨범</button><button class="btn" data-a="rank" style="flex:1">내 기록</button></div></div>
 <div class="card"><h3 style="font-size:20px">업적</h3><div class="ach">${Object.entries(ACH).map(([k,a])=>`<div class="${SV.ach[k]?'on':''}"><b>${SV.ach[k]?'★ ':''}${esc(a[0])}</b>${esc(a[1])}</div>`).join('')}</div></div></div>`;
 }
-/* 도감 */
-let dv='lat',dsel=null,zoomOn=false;
+/* 카드 그림에서 클릭·포커스 속성 빼기 */
+const quiet=()=>app.querySelectorAll('.mini .rg').forEach(e=>{e.removeAttribute('tabindex');e.removeAttribute('role')});
+/* 스테이지에 나오는 [부위, 보기] 목록 (중복 부위는 한 번만) */
+function stagePairs(i){const seen=new Set(),out=[];ST[i].v.forEach(v=>IN(v).forEach(id=>{if(!seen.has(id)){seen.add(id);out.push([id,v])}}));return out}
+
+/* 개념 미리보기 */
+let SS=null;
+function study(i,auto){scr='study';calm();SS={i,auto,pairs:stagePairs(i),k:0};SV.seen[i]=1;save();studyDraw()}
+function studyDraw(){
+ const {i,pairs,k}=SS,[id,v]=pairs[k],last=k===pairs.length-1;
+ app.innerHTML=`<div class="top"><button class="icon" data-a="map" aria-label="지도로">${IC.back}</button><h2>${esc(ST[i].n)} · 개념 미리보기</h2><span class="chip">${k+1} / ${pairs.length}</span></div>
+<div class="study"><section class="card board"><span class="vtag">${VW[v].n}</span><div class="bwrap"><svg class="brain mini" viewBox="${VW[v].vb}" aria-hidden="true">${board(v,{[id]:'sel'},[id])}</svg></div><p class="snote">${esc(VW[v].note)}</p></section>
+<div class="card info">${infoHTML(id)}<p class="own">${SV.dex[id]?'★ 이미 모은 카드예요':'게임에서 맞히면 이 카드를 모아요'}</p></div></div>
+<div class="dots" aria-hidden="true">${pairs.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</div>
+<div class="row"><button class="btn" data-sn="-1" ${k?'':'disabled'}>이전</button>${last?`<button class="btn p" data-a="sgo" style="min-width:180px">게임 시작</button>`:`<button class="btn p" data-sn="1" style="min-width:140px">다음</button><button class="btn" data-a="sgo">${SS.auto?'건너뛰고 시작':'바로 게임하기'}</button>`}</div>`;
+ quiet();
+}
+
+/* 카드 앨범 */
+let dv='lat',dsel=null,zoomOn=false;const flip={};
+function cardHTML(id){
+ const r=R[id],v=HOME(id),own=SV.dex[id],el=isEl(id);
+ const back=own?`<b>${esc(r.n)}</b><span class="k">${el?'아래 부위':'하는 일'}</span>${esc(r.f)}<span class="k">${el?'주로 보는 것':'다치면'}</span>${esc(r.x)}<span class="k">${el?'이름 뜻':'EEG'}</span>${esc(r.e)}<span class="x">${esc(r.t)}</span>`
+  :`<b>아직 못 모은 카드</b><span class="x">게임에서 이 부위를 맞히면 열려요. 지도의 ‘개념 미리보기’에서 먼저 공부할 수 있어요.</span>`;
+ return `<button class="fc ${flip[id]?'flipped':''} ${own?'':'no'}" data-fc="${id}" aria-label="${own?esc(r.n)+' 카드, 눌러서 뒤집기':'잠긴 카드'}"><span class="fi"><span class="ff" style="--c:${r.c}"><span class="ft">${own?esc(r.n):'???'}</span><svg class="mini" viewBox="${VW[v].vb}" aria-hidden="true">${board(v,{[id]:'sel'})}</svg><span class="fe">${own?esc(r.en):VW[v].n}</span></span><span class="fb" style="--c:${r.c}">${back}</span></span></button>`;
+}
 function dex(){
  scr='dex';calm();
- const ids=IN(dv);if(!ids.includes(dsel))dsel=ids[0];
- const list=IDS.filter(k=>HOME(k)===dv);
- app.innerHTML=`<div class="top"><button class="icon" data-a="back" aria-label="뒤로">${IC.back}</button><h2>뇌 도감 ${dexCount()}/${IDS.length}</h2><span class="chip" style="font-size:15px">퀴즈에서 맞히면 수집!</span></div>
-<div class="dex"><section class="card board"><div class="tabs" role="group" aria-label="보기">${VKEYS.map(k=>`<button data-dv="${k}" aria-pressed="${k===dv}">${VW[k].n}</button>`).join('')}</div>
-<div class="bwrap ${zoomOn?'zoomed':''}"><svg class="brain" viewBox="${VW[dv].vb}" role="group" aria-label="${VW[dv].n} 그림">${board(dv,{[dsel]:'sel'},true)}</svg></div>
-<div class="bbar" style="margin-top:8px"><p style="margin:0;font-size:13.5px;color:var(--sub);flex:1">${esc(VW[dv].note)}</p><button class="icon" data-a="zoom" aria-pressed="${zoomOn}">${IC.zoom}확대</button></div></section>
-<div style="display:flex;flex-direction:column;gap:14px"><div class="card info">${infoHTML(dsel)}${SV.dex[dsel]?'':'<p style="margin:10px 0 0;color:var(--pk);font-size:14px">아직 수집하지 못했어요. 퀴즈에서 맞히면 도감에 등록돼요.</p>'}</div>
-<div class="card"><h3 style="font-size:18px;margin-bottom:8px">${VW[dv].n} 카드</h3><div class="dgrid">${list.map(k=>`<button class="dc ${SV.dex[k]?'':'no'}" data-dk="${k}" aria-pressed="${k===dsel}"><i style="background:${R[k].c}"></i>${SV.dex[k]?esc(R[k].n):'???'}</button>`).join('')}</div></div></div></div>`;
+ const list=IDS.filter(k=>HOME(k)===dv),got=list.filter(k=>SV.dex[k]).length;
+ app.innerHTML=`<div class="top"><button class="icon" data-a="back" aria-label="뒤로">${IC.back}</button><h2>카드 앨범 ${dexCount()}/${IDS.length}</h2><button class="btn p" data-a="creview" style="min-height:46px;font-size:18px" ${dexCount()<4?'disabled title="카드를 4장 이상 모으면 열려요"':''}>카드 복습</button></div>
+<div class="tabs" role="group" aria-label="보기">${VKEYS.map(k=>{const n=IDS.filter(x=>HOME(x)===k);return `<button data-dv="${k}" aria-pressed="${k===dv}">${VW[k].n}<small>${n.filter(x=>SV.dex[x]).length}/${n.length}</small></button>`}).join('')}</div>
+<p style="margin:10px 0 0;color:var(--sub);font-size:14.5px">${VW[dv].n} ${got}/${list.length}장 · 카드를 누르면 뒤집혀서 개념 정리가 보여요.</p>
+<div class="album">${list.map(cardHTML).join('')}</div>`;
+ quiet();
+}
+
+/* 카드 복습: 모은 카드의 앞면만 보고 이름 맞히기 (시간·하트 없음) */
+let CR=null;
+function creview(){const own=IDS.filter(k=>SV.dex[k]);if(own.length<4)return dex();CR={qs:shuffle(own).slice(0,10),k:0,ok:0};crDraw()}
+function crDraw(){
+ scr='creview';calm();
+ const {qs,k}=CR;
+ if(k>=qs.length){
+  app.innerHTML=`<div class="res"><div class="card"><h2>카드 복습 끝!</h2><div class="score" style="margin-top:12px">${CR.ok} / ${qs.length}</div><p style="color:var(--sub)">${CR.ok===qs.length?'전부 맞혔어요!':'틀린 카드는 앨범에서 뒤집어 다시 확인해 보세요.'}</p></div><div class="row" style="margin-top:18px"><button class="btn" data-a="dex">카드 앨범</button><button class="btn p" data-a="creview">한 번 더</button></div></div>`;
+  if(CR.ok===qs.length)setTimeout(()=>burst(innerWidth/2,innerHeight/3,40),200);return;
+ }
+ const id=qs[k],v=pick(Object.keys(R[id].s)),pool=IN(v).filter(x=>x!==id);
+ const opts=shuffle([id,...shuffle(pool.length>=3?pool:IDS.filter(x=>x!==id&&isEl(x)===isEl(id))).slice(0,3)]);
+ CR.cur=id;CR.done=false;
+ app.innerHTML=`<div class="top"><button class="icon" data-a="dex" aria-label="앨범으로">${IC.back}</button><h2>카드 복습</h2><span class="chip">${k+1} / ${qs.length} · 맞힘 ${CR.ok}</span></div>
+<div class="banner"><span class="qn">Q${k+1}</span><p>반짝이는 부위의 이름은?</p></div>
+<section class="card board"><span class="vtag">${VW[v].n}</span><svg class="crsvg mini" viewBox="${VW[v].vb}" aria-hidden="true">${board(v,{[id]:'sel'})}</svg></section>
+<div class="opts">${opts.map(o=>`<button class="opt" data-cr="${o}" style="font-family:Jua;font-size:19px;text-align:center">${esc(R[o].n)}</button>`).join('')}</div><div class="crfb" id="crfb"></div>`;
+ quiet();
+}
+function crAnswer(o){
+ if(CR.done)return;CR.done=true;const id=CR.cur,ok=o===id;if(ok){CR.ok++;SND.ok()}else SND.bad();
+ app.querySelectorAll('[data-cr]').forEach(b=>{b.disabled=true;if(b.dataset.cr===id)b.classList.add('ok');else if(b.dataset.cr===o)b.classList.add('bad')});
+ $('#crfb').innerHTML=`<div class="card info">${infoHTML(id)}<button class="btn p" data-a="crnext" style="width:100%;margin-top:12px">${CR.k+1<CR.qs.length?'다음 카드':'결과 보기'}</button></div>`;
+ setTimeout(()=>{const b=app.querySelector('[data-a=crnext]');if(b)b.focus({preventScroll:true})},50);
+}
+
+/* 새 카드 획득 알림 */
+function cardPop(ids){
+ if(!ids.length)return;document.querySelectorAll('.cpop').forEach(x=>x.remove());
+ const d=document.createElement('div');d.className='cpop';d.setAttribute('role','status');
+ d.innerHTML=`<span class="cpt">새 카드 획득!</span>${ids.map(id=>`<span class="cpc" style="--c:${R[id].c}"><i></i>${esc(R[id].n)}</span>`).join('')}`;
+ document.body.appendChild(d);tone(1046,.1,'triangle',.25);tone(1568,.18,'triangle',.33);
+ setTimeout(()=>d.classList.add('out'),1700);setTimeout(()=>d.remove(),2200);
 }
 /* 내 기록 (스테이지별 최고 점수) */
 function rank(){
@@ -445,7 +536,7 @@ function rank(){
  app.innerHTML=`<div class="top"><button class="icon" data-a="back" aria-label="뒤로">${IC.back}</button><h2>내 기록</h2><span class="chip" style="font-size:15px">최고 점수 합계 ${totalBest().toLocaleString()}</span></div>
 <div class="card"><p style="margin:0 0 12px;color:var(--sub);font-size:14px">스테이지별 최고 점수예요. 기록은 이 기기의 이 앱 안에만 저장돼요.</p>
 <ol class="rank">${rows.map((r,i)=>`<li><span class="no" style="color:${r.c}">${ST[i].v==='boss'?'!':i+1}</span><span><b class="j" style="font-size:18px">${esc(r.n)}</b><br><span class="stars" style="font-size:15px">${starStr(r.st)}</span></span><span class="pts">${r.best?r.best.toLocaleString():'-'}</span></li>`).join('')}</ol>
-<div class="grid3" style="margin-bottom:0"><div style="text-align:center"><b>${SV.stars.reduce((a,b)=>a+b,0)}</b><span>별</span></div><div style="text-align:center"><b>${dexCount()}/${IDS.length}</b><span>도감</span></div><div style="text-align:center"><b>${Object.keys(SV.ach).length}/${Object.keys(ACH).length}</b><span>업적</span></div></div></div>`;
+<div class="grid3" style="margin-bottom:0"><div style="text-align:center"><b>${SV.stars.reduce((a,b)=>a+b,0)}</b><span>별</span></div><div style="text-align:center"><b>${dexCount()}/${IDS.length}</b><span>카드</span></div><div style="text-align:center"><b>${Object.keys(SV.ach).length}/${Object.keys(ACH).length}</b><span>업적</span></div></div></div>`;
 }
 
 /* ================= 문제 만들기 ================= */
@@ -466,7 +557,7 @@ function bossQ(){const id=pick(IDS);const r=Math.random();return mkQ(id,pick(Obj
 /* ================= 플레이 ================= */
 function start(i){
  const D=DIFF[SV.diff],boss=i>=0&&ST[i].v==='boss',rev=i<0;
- G={i,boss,rev,D,qs:boss?null:rev?reviewQs():stageQs(i),n:0,score:0,combo:0,maxc:0,fever:false,hearts:D.h,hp:150,maxhp:150,ok:0,wrong:[],hint:D.hint,time:D.time,used:false,done:true,t:D.t,tmax:D.t,cur:null,newAch:[]};
+ G={i,boss,rev,D,qs:boss?null:rev?reviewQs():stageQs(i),n:0,score:0,combo:0,maxc:0,fever:false,hearts:D.h,hp:150,maxhp:150,ok:0,wrong:[],hint:D.hint,time:D.time,used:false,done:true,t:D.t,tmax:D.t,cur:null,newAch:[],newCards:[]};
  renderPlay();musicOn(boss?'boss':'calm');musicMode(boss?'boss':'calm');countdown(()=>nextQ());
 }
 const total=()=>G.boss?'∞':G.qs.length;
@@ -560,9 +651,10 @@ function resolve(ok,ev,got,label){
   if(!G.fever&&G.combo>=5){G.fever=true;document.body.classList.add('fever');SND.fever();musicMode('fever');const a=unlock('fever');if(a)G.newAch.push(a)}
   if(G.combo>=10){const a=unlock('combo10');if(a)G.newAch.push(a)}
   let gain=100+Math.min(G.combo,10)*15+Math.round(G.t*6);if(q.type==='match')gain+=80;if(G.hinted)gain=Math.round(gain/2);if(G.fever)gain*=2;gain=Math.round(gain*G.D.mul);G.score+=gain;
+  const nc=(q.type==='match'?q.ids:[q.id]).filter(k=>!SV.dex[k]);G.newCards.push(...nc);
   (q.type==='match'?q.ids:[q.id]).forEach(k=>{SV.dex[k]=1;if(SV.wr[k])SV.wr[k]=Math.max(0,SV.wr[k]-1)});save();
   if(dexCount()===IDS.length){const a=unlock('dex');if(a)G.newAch.push(a)}
-  SND.ok();burst(pt.x,pt.y);floatTxt(pt.x,pt.y,'+'+gain);
+  SND.ok();burst(pt.x,pt.y);floatTxt(pt.x,pt.y,'+'+gain);cardPop(nc);
   if(G.boss){const dmg=12+Math.min(G.combo,8)*2;G.hp=Math.max(0,G.hp-dmg);const b=$('#boss');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');SND.hit();const r=b.getBoundingClientRect();floatTxt(r.left+60,r.top+20,'-'+dmg)}
   talk(pick(CHEER));
   $('#toast').innerHTML=`<div class="toast"><h3><span class="ok">정답! ${esc(q.type==='match'?'이름표 완성':R[q.id].n)}</span><span>+${gain}</span></h3><p>${esc(q.type==='match'?q.ids.map(k=>R[k].n).join(', '):R[q.id].f)}</p></div>`;
@@ -593,7 +685,8 @@ function finish(win){
  app.innerHTML=`<div class="res"><div class="card"><h2>${win?(G.boss?'보스 격파!':G.rev?'복습 완료!':'스테이지 클리어!'):'기억이 흐려졌어…'}</h2>
 <div class="bigstars">${[0,1,2].map(k=>(k<stars?STAR:STAR0).replace('<svg ',`<svg style="animation-delay:${.2+k*.25}s" `)).join('')}</div>
 <div class="score">${G.score.toLocaleString()}</div>${nb?'<p class="j" style="color:var(--pk);margin:4px 0 0;font-size:18px">최고 기록!</p>':''}
-<div class="grid3"><div><b>${G.ok}</b><span>정답</span></div><div><b>x${G.maxc}</b><span>최대 콤보</span></div><div><b>${dexCount()}/${IDS.length}</b><span>도감</span></div></div>
+<div class="grid3"><div><b>${G.ok}</b><span>정답</span></div><div><b>x${G.maxc}</b><span>최대 콤보</span></div><div><b>${dexCount()}/${IDS.length}</b><span>카드</span></div></div>
+${G.newCards.length?`<div class="newach" style="background:#F1EAFF">새 카드 ${G.newCards.length}장: ${G.newCards.map(k=>esc(R[k].n)).join(', ')}<br><button class="btn" data-a="dex" style="min-height:44px;font-size:17px;margin-top:8px">카드 앨범에서 보기</button></div>`:''}
 ${G.newAch.length?`<div class="newach">★ 새 업적: ${G.newAch.map(k=>esc(ACH[k][0])).join(', ')}</div>`:''}
 ${miss?`<h3 style="font-size:19px;text-align:left;margin-bottom:8px">복습할 부위 (오답 노트에 저장됐어요)</h3><ul class="wl">${G.wrong.map(w=>`<li><b class="j">${esc(R[w.id].n)}</b> · ${esc(w.p)}<br>${esc(R[w.id].f)}${w.got&&R[w.got]?` <span style="color:var(--pk)">(고른 답: ${esc(R[w.got].n)})</span>`:''}</li>`).join('')}</ul>`:''}
 </div><div class="row" style="margin-top:18px"><button class="btn" data-a="map">지도</button><button class="btn" data-a="retry">다시 하기</button>${win&&i>=0&&i<ST.length-1?`<button class="btn p" data-a="nextst">다음 스테이지</button>`:''}</div></div>`;
@@ -606,16 +699,22 @@ app.addEventListener('click',e=>{
  if(r&&r.closest('svg.brain')){const id=r.dataset.id;if(scr==='play')regionClick(id,e);else if(scr==='dex'){dsel=id;SND.click();dex()}return}
  const b=e.target.closest('button');if(!b)return;
  const a=b.dataset.a;
- if(b.dataset.st!=null){SND.click();musicOn();start(+b.dataset.st);return}
+ if(b.dataset.st!=null){SND.click();musicOn();goStage(+b.dataset.st);return}
+ if(b.dataset.study!=null){SND.click();study(+b.dataset.study,false);return}
+ if(b.dataset.sn){SND.click();SS.k=Math.max(0,Math.min(SS.pairs.length-1,SS.k+(+b.dataset.sn)));studyDraw();return}
+ if(b.dataset.fc){const id=b.dataset.fc;flip[id]=!flip[id];b.classList.toggle('flipped',flip[id]);SND.click();return}
+ if(b.dataset.cr){crAnswer(b.dataset.cr);return}
  if(b.dataset.df){SV.diff=b.dataset.df;save();SND.click();map();return}
  if(b.dataset.dv){dv=b.dataset.dv;SND.click();dex();return}
- if(b.dataset.dk){dsel=b.dataset.dk;dv=HOME(dsel);SND.click();dex();return}
  if(b.dataset.op){if(scr==='play'&&!G.done){const ok=b.dataset.op===G.cur.id;resolve(ok,e,b.dataset.op)}return}
  if(b.dataset.lb){if(scr==='play'&&!G.done){G.cur.sel=b.dataset.lb;SND.click();$('#opts').innerHTML=optsHTML();talk(`좋아, 이제 ${R[b.dataset.lb].n} 자리를 눌러!`)}return}
  if(a&&a!=='mute')SND.click();
  if(a==='map'){musicOn();map()}
  else if(a==='title')title();
- else if(a==='dex'){back=scr;dex()}
+ else if(a==='dex'){if(scr==='map'||scr==='title')back=scr;else if(scr==='result')back='map';dex()}
+ else if(a==='sgo'){musicOn();start(SS.i)}
+ else if(a==='creview')creview();
+ else if(a==='crnext'){CR.k++;crDraw()}
  else if(a==='rank'){back=scr;rank()}
  else if(a==='back')(back==='map'?map:title)();
  else if(a==='mute'){SV.mute=!SV.mute;save();title();SND.click()}
@@ -626,8 +725,11 @@ app.addEventListener('click',e=>{
  else if(a==='quit'){stop();map()}
  else if(a==='review'){musicOn();start(-1)}
  else if(a==='retry')start(G.i);
- else if(a==='nextst')start(G.i+1);
+ else if(a==='nextst')goStage(G.i+1);
 });
+/* 처음 들어가는 스테이지는 개념 미리보기부터 */
+function goStage(i){if(ST[i].v!=='boss'&&!SV.seen[i])study(i,true);else start(i)}
+document.addEventListener('keydown',e=>{if(scr!=='study'||!SS)return;if(e.key==='ArrowRight'&&SS.k<SS.pairs.length-1){SS.k++;studyDraw()}else if(e.key==='ArrowLeft'&&SS.k>0){SS.k--;studyDraw()}});
 app.addEventListener('keydown',e=>{const r=e.target.closest('.rg');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 title();
 }
