@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .slot{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 .slot:focus{outline:none}.slot:focus-visible .ring{stroke:#7A4FD6;stroke-width:.028}
 .slot circle{transition:r .12s}
-.slot:hover circle.ring{stroke-width:.018}
+.slot.emp:hover circle.ring{fill:var(--hov,#FFE3EC)}
 .slot.blk{cursor:not-allowed}
 .lbt{font-family:'Jua';fill:#3D2F5C;pointer-events:none}
 .tgt{fill:none;stroke:#3D2F5C;stroke-width:.012;stroke-dasharray:.035 .025;animation:spin 8s linear infinite;transform-origin:center;transform-box:fill-box}
@@ -269,9 +269,9 @@ function drawOverlay(){
   const inA=c.A.indexOf(i),inB=c.B.indexOf(i),b=blk.includes(i),hint=S.hintSlots&&S.hintSlots.includes(i);
   const col=inA>=0?'var(--A)':inB>=0?'var(--B)':b?'#CFC4B8':'#fff';
   const x=s.x*1.1,y=s.y*1.1,lx=s.x*1.245,ly=s.y*1.245;
-  h+=`<g class="slot ${b?'blk':''}" data-s="${i}" tabindex="${b?-1:0}" role="button" aria-label="${s.n}${inA>=0?' A쌍':inB>=0?' B쌍':b?' 막힘':''}">${hint?`<circle cx="${x}" cy="${-y}" r=".11" fill="#FFD966" opacity=".7"><animate attributeName="r" values=".08;.13;.08" dur="1s" repeatCount="indefinite"/></circle>`:''}<circle cx="${s.x}" cy="${-s.y}" r=".035" fill="${inA>=0||inB>=0?col:'#3D2F5C'}" opacity="${inA>=0||inB>=0?1:.35}"/><circle class="ring" cx="${x}" cy="${-y}" r=".072" fill="${col}" stroke="#3D2F5C" stroke-width=".012"/>${inA>=0||inB>=0?`<text class="lbt" x="${x}" y="${-y+.03}" text-anchor="middle" font-size=".075" fill="#fff" style="fill:#fff">${inA>=0?'A':'B'}</text>`:''}${b?`<path d="M${x-.04},${-y-.04} L${x+.04},${-y+.04} M${x+.04},${-y-.04} L${x-.04},${-y+.04}" stroke="#3D2F5C" stroke-width=".015"/>`:''}<text class="lbt" x="${lx}" y="${-ly+.022}" text-anchor="middle" font-size=".058">${s.n}</text></g>`;
+  h+=`<g class="slot ${b?'blk':inA<0&&inB<0?'emp':''}" data-s="${i}" tabindex="${b?-1:0}" role="button" aria-label="${s.n}${inA>=0?' A쌍':inB>=0?' B쌍':b?' 막힘':''}">${hint?`<circle cx="${x}" cy="${-y}" r=".11" fill="#FFD966" opacity=".7"><animate attributeName="r" values=".08;.13;.08" dur="1s" repeatCount="indefinite"/></circle>`:''}<circle cx="${s.x}" cy="${-s.y}" r=".035" fill="${inA>=0||inB>=0?col:'#3D2F5C'}" opacity="${inA>=0||inB>=0?1:.35}"/><circle class="ring" cx="${x}" cy="${-y}" r=".072" fill="${col}" stroke="#3D2F5C" stroke-width=".012"/>${inA>=0||inB>=0?`<text class="lbt" x="${x}" y="${-y+.03}" text-anchor="middle" font-size=".075" fill="#fff" style="fill:#fff">${inA>=0?'A':'B'}</text>`:''}${b?`<path d="M${x-.04},${-y-.04} L${x+.04},${-y+.04} M${x+.04},${-y-.04} L${x-.04},${-y+.04}" stroke="#3D2F5C" stroke-width=".015"/>`:''}<text class="lbt" x="${lx}" y="${-ly+.022}" text-anchor="middle" font-size=".058">${s.n}</text></g>`;
  });
- $('#ov').innerHTML=h;
+ const ov=$('#ov');ov.innerHTML=h;ov.style.setProperty('--hov',S.tool==='A'?'#FFD3E0':'#D6E7FF');
 }
 function drawHeat(){
  const cv=$('#cv'),g=cv.getContext('2d'),W=cv.width,c=S.cfg,img=g.createImageData(W,W),d=img.data,vmax=.5;
@@ -382,7 +382,7 @@ app.addEventListener('click',e=>{
  const s=e.target.closest('.slot');if(s&&S){tapSlot(+s.dataset.s);return}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.m!=null){SND.tap();start(+b.dataset.m);return}
- if(b.dataset.tool){S.tool=b.dataset.tool;SND.tap();app.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===S.tool));return}
+ if(b.dataset.tool){S.tool=b.dataset.tool;SND.tap();$('#ov').style.setProperty('--hov',S.tool==='A'?'#FFD3E0':'#D6E7FF');app.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===S.tool));return}
  if(b.dataset.v){S.view=b.dataset.v;app.querySelectorAll('.vt button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===S.view));update();return}
  const a=b.dataset.a;
  if(a==='title')title();else if(a==='list'){SND.tap();list()}
