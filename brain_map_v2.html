@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뇌 지도 탐험</title>
+<meta name="theme-color" content="#FFF4E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뉴로 게임">
+<link rel="manifest" href="manifest_v2.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192_v2.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon_v2.png">
+<link rel="stylesheet" href="assets/fonts/fonts_v2.css">
+<style>
+/* VOICE: 칭찬 많은 귀여운 모험 게임, 내용은 교재처럼 정확하게
+   IDEA: 스티커북 보드게임 + 모바일 퍼즐 게임의 스테이지 지도
+   PICTURE: 파스텔 뇌 그림 6종이 게임판, 마스코트 뉴로와 보스 망각 몬스터
+   COLOUR/TYPE: 크림 바탕, 핑크·보라·민트·노랑 / Jua + Gowun Dodum
+   LAYOUT: 화면 전환형 (타이틀 → 지도 → 플레이 → 결과), 한가운데 보드 */
+:root{color-scheme:light;--bg:#FFF4E6;--ink:#3D2F5C;--sub:#655782;--card:#fff;--sh:#F0DCC4;--pu:#7A4FD6;--pu2:#5B35B0;--pk:#D63F6C;--gn:#7BD3A8;--gn2:#4FA97C;--ye:#FFD966;--ye2:#E5BC3A;--rd:#FF8A8A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Gowun Dodum',sans-serif;overflow-x:clip;transition:background .4s;word-break:keep-all;overflow-wrap:anywhere}
+body.fever{background:#FFE3F0}
+h1,h2,h3,.j{font-family:'Jua',sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.rg:focus-visible,a:focus-visible{outline:3px solid var(--pu);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,28px);min-height:100%;position:relative}
+.card{background:var(--card);border-radius:28px;box-shadow:0 6px 0 var(--sh);padding:20px 22px}
+.btn{border:0;border-radius:20px;min-height:56px;padding:0 24px;font-family:'Jua';font-size:21px;background:var(--card);box-shadow:0 5px 0 var(--sh);transition:transform .08s}
+.btn.p{background:var(--pu);color:#fff;box-shadow:0 5px 0 var(--pu2)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.icon{min-width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:0 4px 0 var(--sh);display:inline-grid;place-items:center;padding:0 10px;font-family:'Jua';font-size:16px;gap:6px;grid-auto-flow:column;color:var(--ink);text-decoration:none}
+.icon[aria-pressed=false]{opacity:.55}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,3.4vw,32px)}
+.chip{background:var(--card);border-radius:999px;padding:8px 16px;font-family:'Jua';font-size:17px;box-shadow:0 4px 0 var(--sh);white-space:nowrap}
+.title{text-align:center;padding-top:clamp(6px,3vh,30px)}
+.title h1{font-size:clamp(48px,9vw,84px);line-height:1;text-shadow:0 5px 0 #F7C9D4}
+.title .tag{font-size:clamp(16px,2vw,19px);color:var(--sub);margin:12px 0 16px}
+.hero{width:min(520px,92%);height:auto;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 20px}
+</style>
+<div id="app"></div>
+
+<style>
+.map{position:relative;background:#FFF9F0;border-radius:32px;box-shadow:0 6px 0 var(--sh);padding:12px}
+.map svg.path{width:100%;height:auto;display:block}
+.node{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;text-align:center;width:130px}
+.node .disc{width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-family:'Jua';font-size:30px;color:#fff;border:5px solid #fff;box-shadow:0 6px 0 rgba(61,47,92,.25);transition:transform .15s}
+.node:hover .disc{transform:scale(1.08)}
+.node.lock .disc{background:#CFC4B8!important}
+.node.cur .disc{animation:bob 1.4s ease-in-out infinite}
+.node b{display:block;font-family:'Jua';font-weight:400;font-size:16px;margin-top:6px;line-height:1.2}
+.stars{color:#E5BC3A;font-size:17px;letter-spacing:2px}
+.stars .e{color:#DCCFC0}
+.diff{display:flex;gap:6px;background:#F3E3CF;padding:5px;border-radius:999px}
+.diff button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-family:'Jua';font-size:16px;min-height:40px}
+.diff button[aria-pressed=true]{background:var(--card);box-shadow:0 3px 0 var(--sh)}
+.subgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin-top:18px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ach div{border-radius:18px;padding:10px 12px;background:#FFFBF5;font-size:14px;line-height:1.35}
+.ach div.on{background:#FFF0C2}
+.ach div:not(.on){opacity:.55}
+.ach b{display:block;font-family:'Jua';font-weight:400;font-size:16px}
+</style>
+
+<style>
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:12px}
+.hearts{display:flex;gap:3px;flex-wrap:wrap;max-width:170px}
+.hearts svg{width:30px;height:30px;transition:transform .3s}
+.hearts svg.lost{opacity:.25;transform:scale(.8)}
+.mid{display:flex;flex-direction:column;gap:6px}
+.sline{display:flex;justify-content:space-between;align-items:baseline;font-family:'Jua';font-size:19px;gap:10px}
+.sline .sc{color:var(--pk);font-size:26px}
+.tbar{height:14px;border-radius:999px;background:#F3E6D6;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--gn);border-radius:999px}
+.tbar i.low{background:var(--rd)}
+.gauge{height:9px;border-radius:999px;background:#F3E6D6;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--ye);border-radius:999px;transition:width .25s}
+body.fever .gauge i{background:linear-gradient(90deg,#FF8FA3,#FFD966,#7BD3A8,#7FB8FF,#C9B8FF);background-size:200% 100%;animation:rain 1s linear infinite}
+@keyframes rain{to{background-position:200% 0}}
+.items{display:flex;gap:8px}
+.item{position:relative;width:54px;height:54px;border-radius:18px;border:0;background:var(--card);box-shadow:0 4px 0 var(--sh);display:grid;place-items:center}
+.item span{position:absolute;right:-4px;top:-6px;background:var(--pk);color:#fff;border-radius:999px;font-family:'Jua';font-size:14px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px}
+.item:disabled{opacity:.45}
+.banner{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:24px;padding:14px 20px;margin-bottom:12px;min-height:76px}
+.banner .qn{background:var(--ye);color:var(--ink);font-family:'Jua';border-radius:12px;padding:4px 10px;font-size:15px;white-space:nowrap;flex:none}
+.banner p{margin:0;font-family:'Jua';font-size:clamp(18px,2.3vw,24px);line-height:1.35;text-wrap:balance}
+.boss{display:flex;align-items:center;gap:14px;margin-bottom:12px;background:#2E2445;border-radius:24px;padding:10px 18px;color:#fff}
+.boss.hit svg{animation:shk .35s;filter:brightness(1.8)}
+.hp{flex:1;height:18px;background:#4A3D66;border-radius:999px;overflow:hidden}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#FF6F91,#C056E0);transition:width .35s}
+</style>
+
+<style>
+.board{position:relative;padding:12px 14px 10px;overflow:hidden}
+.board.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.bwrap{overflow:hidden;border-radius:18px;margin-top:6px}
+.bwrap.zoomed{overflow:auto;max-height:70vh;-webkit-overflow-scrolling:touch}
+.bwrap.zoomed .brain{width:175%}
+.brain{width:100%;height:auto;max-height:min(58vh,620px);display:block;margin:0 auto;touch-action:manipulation}
+.bwrap.zoomed .brain{max-height:none}
+.bbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vtag{background:#FFF1F4;border-radius:999px;padding:4px 12px;font-family:'Jua';font-size:15px}
+.rg{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:filter .15s}
+.rg>*{stroke:#3D2F5C;stroke-width:2;stroke-linejoin:round;transition:stroke-width .15s}
+.rg:hover{filter:brightness(1.07) saturate(1.2)}.rg:hover>*{stroke-width:3}
+.rg.sel{filter:saturate(1.4) drop-shadow(0 0 4px #FFD966)}.rg.sel>*{stroke-width:3.6}
+.rg.ok>*{fill:var(--gn);stroke-width:3.6}.rg.ok{animation:pop .45s}
+.rg.bad>*{fill:var(--rd);stroke-width:3.2}
+.rg.hint{animation:pulse .9s infinite}
+.rg.done>*{fill:#E9F7EF}
+.halo{fill:transparent;cursor:pointer}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes pulse{50%{filter:brightness(1.3) drop-shadow(0 0 6px #FFC400)}}
+.bgp{fill:#F7EEE3;stroke:#DCCAB4;stroke-width:1.3;stroke-linejoin:round}
+.sul{fill:none;stroke:#3D2F5C;stroke-opacity:.28;stroke-width:1.2;stroke-linecap:round;pointer-events:none}
+.lb{font-family:'Jua';font-size:8.5px;fill:#3D2F5C;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}
+.lb.el{font-size:7.5px;stroke-width:0}
+.tiny{font-family:'Gowun Dodum';font-size:8px;fill:#8A7C66;pointer-events:none}
+.nuro{position:absolute;right:16px;bottom:10px;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.nuro .bub{background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;padding:7px 13px;font-size:15px;max-width:230px}
+.nuro svg{animation:bob 2s ease-in-out infinite;flex:none}
+.feverTag{font-family:'Jua';font-size:18px;color:#fff;background:linear-gradient(90deg,#FF6F91,#FFB547);border-radius:999px;padding:3px 12px;animation:pulse .6s infinite}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(61,47,92,.25);padding:16px 20px;animation:up .25s ease-out;z-index:5}
+@keyframes up{from{transform:translate(-50%,20px);opacity:0}}
+.toast h3{font-size:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast .ok{color:var(--gn2)}.toast .bad{color:var(--pk)}
+.toast p{margin:6px 0 0;font-size:15px}
+.toast .btn{width:100%;margin-top:12px;min-height:50px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.opt{border:0;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--sh);padding:12px 14px;text-align:left;font-size:15.5px;line-height:1.4;min-height:64px}
+.opt.ok{background:#DDF5E8;box-shadow:0 4px 0 var(--gn2)}.opt.bad{background:#FFD9DE}
+.opt:disabled{cursor:default}
+.lbls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.lbl{border:2px dashed #CDB8A0;border-radius:16px;background:#FFFBF5;padding:10px 18px;font-family:'Jua';font-size:19px;min-height:52px}
+.lbl[aria-pressed=true]{border-style:solid;border-color:var(--pu);background:#F1EAFF;transform:translateY(-3px)}
+.lbl:disabled{opacity:.4;text-decoration:line-through}
+.fx{position:fixed;pointer-events:none;z-index:50}
+.pt{width:10px;height:10px;border-radius:3px;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.fl{font-family:'Jua';font-size:30px;color:var(--pk);text-shadow:0 3px 0 #fff;animation:rise 1s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes rise{to{transform:translate(-50%,-140%);opacity:0}}
+.over{position:fixed;inset:0;display:grid;place-items:center;background:rgba(61,47,92,.35);z-index:40}
+.cd{font-family:'Jua';font-size:clamp(90px,18vw,160px);color:#fff;text-shadow:0 8px 0 var(--pu2);animation:zoom .7s ease-out}
+@keyframes zoom{from{transform:scale(2.2);opacity:0}}
+</style>
+
+<style>
+.res{text-align:center;max-width:640px;margin:0 auto}
+.res h2{font-size:clamp(32px,6vw,46px)}
+.bigstars{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.bigstars svg{width:clamp(62px,12vw,88px);height:auto;opacity:0;animation:stin .5s forwards}
+@keyframes stin{from{transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+.score{font-family:'Jua';font-size:clamp(46px,8vw,64px);color:var(--pk);line-height:1}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.grid3 div{background:#FFFBF5;border-radius:18px;padding:10px}
+.grid3 b{font-family:'Jua';font-weight:400;font-size:24px;display:block}
+.grid3 span{font-size:13px;color:var(--sub)}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left;max-height:260px;overflow:auto}
+.wl li{background:#FFF1F4;border-radius:14px;padding:10px 12px;font-size:14.5px}
+.newach{background:#FFF0C2;border-radius:18px;padding:10px 14px;margin-bottom:12px;font-family:'Jua';font-size:18px}
+.dex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}
+.dc{border:0;border-radius:16px;padding:10px 6px;background:#FFFBF5;box-shadow:0 3px 0 var(--sh);font-size:14px;min-height:68px;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2}
+.dc i{width:22px;height:22px;border-radius:7px;border:2px solid var(--ink)}
+.dc.no{color:#A99C8C}.dc.no i{background:#E9DFD3!important;border-color:#CFC4B8}
+.dc[aria-pressed=true]{outline:3px solid var(--pu)}
+.info h3{font-size:24px;display:flex;align-items:center;gap:10px}
+.en{font-size:15px;color:var(--sub);margin:0 0 8px}
+.rows{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:6px 10px;font-size:15.5px;margin:0}
+.rows dt{color:var(--sub)}.rows dd{margin:0}
+.fact{margin:12px 0 0;background:#F6F0FF;border-radius:16px;padding:10px 14px;font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:2px solid #EADCCB;background:#FFFBF5;border-radius:14px;padding:5px 12px;font-family:'Jua';font-size:16px;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#FFFBF5;border-radius:16px;padding:10px 14px}
+.rank li.me{background:#F1EAFF}
+.rank .no{font-family:'Jua';font-size:22px;text-align:center}
+.rank .pts{font-family:'Jua';font-size:20px;color:var(--pk);white-space:nowrap}
+@media(max-width:820px){.dex,.subgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hud{grid-template-columns:minmax(0,1fr) auto}.hud .mid{grid-column:1/-1;order:3}.item{width:48px;height:48px}.node{width:92px}.node .disc{width:56px;height:56px;font-size:22px;border-width:4px}.node b{font-size:13px}.nuro .bub{display:none}.btn{font-size:18px;padding:0 16px}.opts{grid-template-columns:minmax(0,1fr)}.map{padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}.map svg.path{display:none}.node{position:static;transform:none;width:auto}}
+</style>
+
+<script>
+{
+/* ================= 그림 좌표 (viewBox 단위) ================= */
+const L={F:'M100,180 C80,184 58,178 48,165 C36,140 44,100 70,76 C100,48 150,36 208,41 C196,80 186,120 172,166 Z',P:'M208,41 C245,40 285,48 310,62 L307,140 L265,148 L172,166 C186,120 196,80 208,41 Z',O:'M310,62 C335,78 356,110 356,140 C355,170 332,195 304,205 L307,140 Z',T:'M100,180 L172,166 L265,148 L307,140 L304,205 C285,222 255,230 230,229 C180,228 120,222 92,205 C84,198 88,186 100,180 Z',C:'M262,228 C275,214 292,210 304,208 C322,200 338,190 348,178 C362,196 356,232 330,250 C305,265 272,258 262,246 Z',B:'M236,230 C246,233 256,234 263,233 L270,292 L247,293 C246,272 241,250 236,230 Z'};
+const SUL=['M188,41 C176,80 166,120 152,170','M227,41 C215,80 205,120 192,162','M176,58 C140,60 102,76 72,100','M160,108 C128,110 96,122 62,138','M222,98 C250,92 280,94 304,100','M112,196 C160,186 228,172 292,166','M122,214 C170,210 232,200 296,190','M272,236 C292,226 320,214 345,196','M278,248 C300,240 326,228 348,214'];
+const VW={
+lat:{n:'바깥면 · 엽',vb:'20 25 360 275',note:'왼쪽 반구를 바깥에서 본 그림이에요. 왼쪽이 얼굴(앞) 쪽이에요.'},
+func:{n:'기능 영역',vb:'20 25 360 275',note:'바깥에서 보이는 주요 기능 영역이에요. 언어 영역은 대부분 왼쪽 반구에 있어요.'},
+med:{n:'안쪽 면',vb:'25 25 350 260',note:'뇌를 정가운데로 자른 단면(정중시상면)이에요. 왼쪽이 앞쪽이에요.'},
+deep:{n:'투시',vb:'20 25 360 275',note:'바깥면을 투명하게 비춘 모식도예요. 모두 실제로는 뇌 안쪽 깊은 곳에 있어요.'},
+cor:{n:'관상면',vb:'30 20 340 245',note:'앞에서 본 단면(관상면)이에요. 시상과 해마가 보이는 높이를 잘랐어요.'},
+eeg:{n:'EEG 전극',vb:'30 0 340 300',note:'머리를 위에서 본 10-20 전극 배치예요. 위쪽이 코, 왼쪽이 왼쪽 귀예요.'}};
+const VKEYS=Object.keys(VW);
+function bgHTML(v){
+ const p=(d,c='bgp',st='')=>`<path class="${c}" d="${d}" ${st}/>`;
+ if(v==='func'||v==='deep')return Object.values(L).map(d=>p(d)).join('');
+ if(v==='med')return p('M45,150 C38,105 70,62 120,46 C170,32 240,34 290,52 C330,68 356,105 356,140 C356,160 350,175 340,185 C320,198 292,196 262,190 C240,186 225,184 214,186 C200,192 185,200 165,204 C130,210 90,200 70,190 C52,180 46,165 45,150 Z')+p('M246,186 C266,174 304,172 326,186 C344,200 344,228 324,242 C302,256 264,250 248,236 C242,222 242,200 246,186 Z','bgp','style="fill:#E3F4E9"')+`<path class="bgp" d="M156,170 L151,178" style="fill:none"/>`;
+ if(v==='cor')return p('M200,30 C120,30 52,70 48,140 C45,185 70,215 95,228 C110,236 125,232 140,222 C155,240 175,250 200,250 C225,250 245,240 260,222 C275,232 290,236 305,228 C330,215 355,185 352,140 C348,70 280,30 200,30 Z','bgp','style="fill:#F4DCCB"')+p('M200,46 C130,46 70,80 66,140 C64,178 84,204 104,214 C118,220 128,214 140,206 C158,226 178,234 200,234 C222,234 242,226 260,206 C272,214 282,220 296,214 C316,204 336,178 334,140 C330,80 270,46 200,46 Z','bgp','style="fill:#FFFBF6;stroke:none"')+p('M184,196 L216,196 L213,252 L187,252 Z','bgp','style="fill:#FFE3CC"')+p('M197,134 L203,134 L203,170 L197,170 Z','bgp','style="fill:#CFEFFB"');
+ if(v==='eeg')return `<circle cx="200" cy="152" r="128" fill="#FFF1E4" stroke="#3D2F5C" stroke-width="2"/><path d="M186,26 L200,8 L214,26" fill="#FFF1E4" stroke="#3D2F5C" stroke-width="2" stroke-linejoin="round"/><ellipse cx="62" cy="152" rx="10" ry="24" fill="#FFE3D0" stroke="#3D2F5C" stroke-width="2"/><ellipse cx="338" cy="152" rx="10" ry="24" fill="#FFE3D0" stroke="#3D2F5C" stroke-width="2"/><circle cx="200" cy="152" r="110" class="sul" stroke-dasharray="3 4"/><path class="sul" stroke-dasharray="3 4" d="M200,24 L200,280 M72,152 L328,152"/><text class="tiny" x="200" y="296" text-anchor="middle">뒤통수</text><text class="tiny" x="48" y="190" text-anchor="middle">왼쪽</text><text class="tiny" x="352" y="190" text-anchor="middle">오른쪽</text>`;
+ return '';
+}
+function decoHTML(v){
+ if(v==='lat'||v==='func')return SUL.map(d=>`<path class="sul" d="${d}"/>`).join('');
+ if(v==='med')return ['M318,70 C305,100 292,130 285,152','M218,38 L214,58','M286,156 C310,156 334,150 354,146','M262,200 C284,196 308,198 330,212','M258,218 C282,214 306,218 328,232'].map(d=>`<path class="sul" d="${d}"/>`).join('');
+ if(v==='cor')return ['M200,30 L200,82','M50,168 C64,166 76,166 90,172','M350,168 C336,166 324,166 310,172'].map(d=>`<path class="sul" d="${d}"/>`).join('');
+ return '';
+}
+
+/* ================= 뇌 부위 =================
+ s: 보기별 모양 (경로 문자열 또는 [cx,cy,rx,ry], 여러 개면 배열) / l: 보기별 이름표 [x,y,정렬]
+ f 하는 일, x 다치면, e EEG, t 재미있는 사실, q 문제 */
+const R={
+frontal:{n:'전두엽',en:'Frontal lobe',c:'#FF9EB1',s:{lat:L.F},l:{lat:[110,112]},f:'계획, 판단, 의사결정, 수의운동, 말하기, 성격',x:'성격 변화, 판단력 저하, 반대쪽 운동 마비, 브로카 실어증',e:'Fp1 · Fp2 · F3 · F4 · F7 · F8 · Fz',t:'대뇌피질에서 가장 큰 엽이에요. 사람에서 특히 크게 발달했어요.',
+q:['계획을 세우고 판단하는 "뇌의 CEO"는 어느 엽일까요?','성격이 변하고 판단력이 떨어졌다면 어느 엽을 다쳤을까요?','EEG 채널 Fp1, F3, Fz가 덮고 있는 엽은?','중심고랑보다 앞쪽에 있는 엽은?','사례: 교통사고 뒤 화를 참지 못하고 계획을 세우지 못하게 된 환자. 어느 엽을 다쳤을까요?','대뇌피질에서 가장 큰 엽은?']},
+parietal:{n:'두정엽',en:'Parietal lobe',c:'#C9B8FF',s:{lat:L.P},l:{lat:[252,92]},f:'체감각 처리, 공간 인지, 주의, 감각 통합',x:'반대쪽 감각 저하, 편측 무시(주로 오른쪽 손상), 실행증',e:'P3 · P4 · Pz (경계에 C3 · C4 · Cz)',t:'"내 몸이 지금 어디 있는지" 지도를 만드는 곳이에요.',
+q:['촉각과 몸의 위치 감각을 처리하는 엽은?','사례: 뇌졸중 뒤 접시 한쪽 음식만 남기고 한쪽 공간을 무시하는 환자. 어느 엽일까요?','P3, Pz, P4 전극 아래에 있는 엽은?','중심고랑과 마루뒤통수고랑 사이에 있는 엽은?','공간 인지와 주의를 맡는 엽은?']},
+occipital:{n:'후두엽',en:'Occipital lobe',c:'#9FE0FF',s:{lat:L.O},l:{lat:[330,136]},f:'시각 정보 처리 (색, 모양, 움직임)',x:'반대쪽 시야 결손, 양쪽 손상 시 피질맹',e:'O1 · O2 · Oz',t:'눈을 감고 쉬면 이 위에서 알파파(8~13 Hz)가 크게 나와요.',
+q:['눈으로 들어온 정보를 처리하는 엽은?','눈을 감으면 알파파가 가장 크게 나오는 곳 아래의 엽은?','O1, O2 전극 아래에 있는 엽은?','사례: 뒤통수를 세게 부딪친 뒤 시야 일부가 보이지 않는 환자. 어느 엽일까요?','뇌의 가장 뒤쪽에 있는 엽은?']},
+temporal:{n:'측두엽',en:'Temporal lobe',c:'#FFE08A',s:{lat:L.T},l:{lat:[176,206]},f:'청각, 언어 이해, 기억, 얼굴·사물 인식',x:'베르니케 실어증, 기억 장애, 얼굴 인식 장애',e:'T7 · T8 · P7 · P8 (옛 이름 T3 · T4 · T5 · T6)',t:'국소 뇌전증이 가장 흔히 시작되는 곳이 측두엽이에요.',
+q:['소리를 듣고 말을 이해하는 데 중요한 엽은?','외측고랑(실비우스틈새) 아래쪽에 있는 엽은?','T7, T8 전극 아래에 있는 엽은?','사례: 발작 직전에 이상한 냄새를 맡고 멍해지는 환자. 뇌전증이 시작되는 엽은?','안쪽에 해마와 편도체를 품고 있는 엽은?']},
+cerebellum:{n:'소뇌',en:'Cerebellum',c:'#A8E6C2',s:{lat:L.C},l:{lat:[308,236]},f:'균형, 자세, 운동 협응, 운동 학습',x:'운동실조, 의도 떨림, 끊기는 말투',e:'표준 10-20 배치 범위 밖이라 두피 EEG로 잘 잡히지 않아요',t:'뇌 부피의 약 10%지만 뇌 신경세포의 약 80%가 여기 있어요.',
+q:['균형을 잡고 움직임을 매끄럽게 다듬는 곳은?','사례: 비틀거리고, 물건에 손을 뻗을수록 떨림이 심해지는 환자. 어디를 다쳤을까요?','자전거 타기 같은 운동 학습을 돕는 "작은 뇌"는?','뇌 신경세포의 약 80%가 모여 있는 곳은?','후두엽 아래, 뇌줄기 뒤에 붙은 구조는?']},
+brainstem:{n:'뇌줄기',en:'Brainstem',c:'#FFC9A3',s:{lat:L.B},l:{lat:[274,284,'start']},f:'호흡, 심박, 혈압 조절, 각성, 뇌신경 핵',x:'의식 저하, 호흡 이상, 뇌신경 마비',e:'두피 EEG로 직접 보기는 어렵고, 청성뇌간유발전위(ABR)로 기능을 확인해요',t:'중간뇌, 다리뇌, 숨뇌 세 부분으로 나뉘어요.',
+q:['호흡과 심장 박동을 조절하는 생명 중추는?','대뇌와 척수를 잇는 줄기 부분은?','뇌신경 핵이 대부분 모여 있는 곳은?','중간뇌, 다리뇌, 숨뇌를 합쳐 부르는 이름은?','사례: 호흡이 불규칙해지고 의식이 떨어진 중환자. 생명 중추가 있는 어디가 의심될까요?']},
+prefrontal:{n:'전전두피질',en:'Prefrontal cortex',c:'#FFD54F',s:{func:'M100,180 C80,184 58,178 48,165 C36,140 44,100 70,76 C92,56 120,44 150,42 L112,177 Z'},l:{func:[82,118]},f:'작업기억, 계획, 충동 조절, 의사결정',x:'충동 조절 저하(탈억제), 계획·조직 능력 저하',e:'Fp1 · Fp2 · AF3 · AF4 (집중할 때 전두 세타파 증가)',t:'20대 중반까지 가장 늦게 성숙하는 영역이에요.',
+q:['작업기억과 충동 조절을 맡는, 이마 바로 뒤 영역은?','쇠막대가 머리를 관통한 피니어스 게이지가 주로 다친 영역은?','Fp1, Fp2 전극 바로 아래 피질 영역은?','10대의 충동적인 행동을 설명할 때 자주 나오는, 가장 늦게 성숙하는 영역은?','사례: 수술 뒤 지능은 그대로인데 계획을 못 세우고 충동적으로 변한 환자. 어디일까요?']},
+premotor:{n:'전운동피질',en:'Premotor cortex',c:'#F8BBD0',s:{func:'M150,42 L188,41 C176,80 166,120 152,170 L112,177 Z'},l:{func:[154,98]},f:'움직임 계획·준비, 자극에 맞춘 동작 선택',x:'복잡한 동작 순서 장애',e:'FC3 · FC4 · FCz 부근',t:'원숭이에서 거울뉴런이 처음 발견된 영역(F5)이 이 계열이에요.',
+q:['움직임을 계획하고 준비하는, 일차운동피질 바로 앞 영역은?','일차운동피질과 전전두피질 사이의 띠 모양 영역은?','원숭이에서 거울뉴런이 처음 발견된 영역과 같은 계열의 피질은?']},
+motor:{n:'일차운동피질',en:'Primary motor cortex',c:'#FF8A80',s:{func:'M188,41 L208,41 C196,80 186,120 172,166 L152,170 C166,120 176,80 188,41 Z'},l:{func:[198,33,'end']},f:'수의운동 명령 (운동 호문쿨루스)',x:'반대쪽 몸 마비',e:'C3 · C4 · Cz (움직일 때 뮤·베타 리듬 감소)',t:'왼쪽 운동피질은 오른쪽 몸을 움직여요. 손과 입 영역이 특히 넓어요.',
+q:['"손가락 움직여!" 명령을 근육으로 내려보내는 띠 모양 영역은?','중심고랑 바로 앞, 중심앞이랑에 있는 영역은?','운동 상상 BCI에서 C3·C4로 노리는, 중심고랑 앞쪽 영역은?','사례: 왼쪽 중심앞이랑 뇌졸중으로 오른팔이 마비된 환자. 손상된 영역은?','운동 호문쿨루스가 그려진 피질은?']},
+somato:{n:'일차체감각피질',en:'Primary somatosensory cortex',c:'#FFB74D',s:{func:'M208,41 L227,41 C215,80 205,120 192,162 L172,166 C186,120 196,80 208,41 Z'},l:{func:[214,33,'start']},f:'촉각, 통증, 온도, 고유감각',x:'반대쪽 몸 감각 저하',e:'C3 · C4 · CP3 · CP4',t:'입술과 손끝이 가장 넓은 면적을 차지해요.',
+q:['촉각, 통증, 온도를 처음 받아들이는 피질은?','중심고랑 바로 뒤, 중심뒤이랑에 있는 영역은?','몸 각 부위가 지도처럼 그려진 "감각 호문쿨루스"가 있는 곳은?','사례: 뇌졸중 뒤 오른손 감각만 둔해진 환자. 왼쪽 반구의 어디일까요?']},
+broca:{n:'브로카 영역',en:"Broca's area",c:'#F06292',s:{func:[136,158,13,8]},l:{func:[122,146]},f:'말 산출, 문법 처리 (운동성 언어)',x:'브로카 실어증: 이해는 비교적 되지만 말이 느리고 끊김',e:'F7 부근 (대부분 왼쪽 반구)',t:'1861년 폴 브로카가 "탄"이라고만 말하던 환자를 통해 알아냈어요.',
+q:['말을 만들어 내는 운동성 언어 영역은?','이해는 되는데 말이 뚝뚝 끊기는 실어증은 어디를 다쳤을 때일까요?','왼쪽 전두엽 아래쪽, F7 전극 근처의 언어 영역은?','사례: "어… 병원… 가요…"처럼 띄엄띄엄 말하지만 질문은 알아듣는 환자. 손상 부위는?']},
+auditory:{n:'일차청각피질',en:'Primary auditory cortex',c:'#4FC3F7',s:{func:[215,166,14,6]},l:{func:[204,188]},f:'소리 주파수·세기의 1차 처리',x:'한쪽 손상은 경미, 양쪽 손상 시 피질성 난청',e:'T7 · T8 (청각 N100은 Cz 부근에서 크게 측정)',t:'음 높이별로 지도처럼 배열된 음위상(tonotopy) 구조예요.',
+q:['소리의 높낮이를 처음 처리하는 피질은?','외측고랑 안쪽, 헤슬이랑에 있는 영역은?','음 높이별로 지도처럼 배열(음위상)된 피질은?']},
+wernicke:{n:'베르니케 영역',en:"Wernicke's area",c:'#BA68C8',s:{func:[262,163,17,9]},l:{func:[268,184]},f:'말소리 이해 (감각성 언어)',x:'베르니케 실어증: 유창하지만 뜻이 통하지 않는 말',e:'T7 · CP5 부근 (대부분 왼쪽 반구)',t:'브로카 영역과 활꼴다발(arcuate fasciculus)로 이어져 있어요.',
+q:['말소리의 뜻을 이해하는 언어 영역은?','말은 유창한데 뜻이 통하지 않는 실어증은 어디를 다쳤을 때일까요?','위측두이랑 뒤쪽에 있는 감각성 언어 영역은?','사례: "어제 파란 의자가 노래를 했어요"처럼 술술 말하지만 엉뚱한 환자. 손상 부위는?']},
+angular:{n:'각회',en:'Angular gyrus',c:'#81C784',s:{func:[288,118,13,10]},l:{func:[288,102]},f:'읽기, 계산, 언어와 시각 정보 연결',x:'읽기·쓰기·계산 장애 (게르스트만 증후군)',e:'P3 · P7 · CP5 부근 (왼쪽)',t:'두정엽, 측두엽, 후두엽이 만나는 갈림길에 있어요.',
+q:['글자를 읽고 숫자를 계산하는 데 중요한 두정엽 아래쪽 이랑은?','사례: 계산과 글쓰기를 못 하고 손가락 이름을 헷갈리는 환자(게르스트만 증후군). 손상 부위는?','두정엽, 측두엽, 후두엽이 만나는 곳의 이랑은?']},
+cingulate:{n:'띠이랑',en:'Cingulate gyrus',c:'#FFCC80',s:{med:'M100,130 C96,95 135,74 190,72 C240,71 282,84 292,112 L272,118 C262,100 230,93 190,94 C140,95 116,108 118,128 Z'},l:{med:[190,86]},f:'감정 조절, 갈등·오류 감시, 통증의 괴로운 느낌',x:'무감동, 동기 저하',e:'Fz · FCz 아래 깊은 곳 (오류관련음전위 ERN의 근원으로 여겨져요)',t:'뇌량을 띠처럼 감싸고 있어서 붙은 이름이에요. 대상회라고도 해요.',
+q:['뇌량 바로 위를 띠처럼 감싸는 이랑은?','실수했을 때 나오는 오류 신호(ERN)의 근원으로 알려진 안쪽 피질은?','통증의 "괴로운 느낌"에 관여하는 안쪽 면 이랑은?']},
+cc:{n:'뇌량',en:'Corpus callosum',c:'#B39DDB',s:{med:'M118,128 C116,108 140,95 190,94 C230,93 262,100 272,118 C276,128 268,136 258,132 C250,118 226,112 190,112 C150,112 135,118 132,130 C130,140 120,140 118,128 Z',deep:'M120,112 C150,88 245,86 285,110 L278,118 C245,96 152,98 128,118 Z',cor:'M140,92 C170,80 230,80 260,92 L256,102 C230,92 170,92 144,102 Z'},l:{med:[190,108],deep:[202,86],cor:[200,74]},f:'좌우 대뇌반구 사이 정보 교환',x:'분리뇌 증후군 (좌우 반구 정보 공유 장애)',e:'직접 측정은 안 되지만, 좌우 EEG의 동기화에 영향을 줘요',t:'약 2억 개의 축삭으로 된, 뇌에서 가장 큰 백질 다발이에요.',
+q:['좌우 대뇌반구를 잇는 가장 큰 신경섬유 다리는?','이것을 자르면 "분리뇌" 상태가 돼요. 무엇일까요?','약 2억 개의 축삭으로 된 흰색 띠는?','띠이랑 바로 아래, 활 모양의 백질 다발은?']},
+thal:{n:'시상',en:'Thalamus',c:'#FFAB91',s:{med:[200,140,24,13],deep:[220,142,22,12],cor:[[180,150,16,18],[220,150,16,18]]},l:{med:[200,143],deep:[220,145],cor:[200,184]},f:'감각 정보 중계 (후각 제외), 각성, 수면 리듬',x:'감각 이상, 시상통, 의식 저하',e:'직접 측정은 어렵지만 수면방추(11~16 Hz) 생성에 핵심이에요',t:'대뇌피질로 들어가는 정보의 "관문"이에요.',
+q:['후각을 뺀 감각 정보를 대뇌로 중계하는 "관문"은?','수면방추(sleep spindle) 생성에 핵심인 구조는?','뇌 한가운데 있는 달걀 모양 회색질 덩어리는?','제3뇌실 양옆에 한 쌍으로 있는 큰 회색질은?']},
+hypo:{n:'시상하부',en:'Hypothalamus',c:'#F48FB1',s:{med:[162,160,14,9],deep:[184,176,11,7]},l:{med:[146,150,'end'],deep:[170,180,'end']},f:'체온, 배고픔, 갈증, 호르몬, 일주기 리듬',x:'체온 조절 이상, 내분비 장애, 수면 장애',e:'두피 EEG로 직접 측정할 수 없어요',t:'무게는 약 4 g으로 작지만 생존에 꼭 필요해요.',
+q:['체온, 배고픔, 갈증을 조절하는 곳은?','뇌하수체를 조절해 호르몬을 통제하는 곳은?','생체시계인 시교차상핵이 있는 곳은?','사례: 체온 조절이 안 되고 계속 목이 마른 환자. 어디를 다쳤을까요?']},
+pituitary:{n:'뇌하수체',en:'Pituitary gland',c:'#CE93D8',s:{med:[150,184,7,7]},l:{med:[138,198,'end']},f:'성장·갑상샘·부신·생식 호르몬 분비',x:'말단비대증, 호르몬 결핍, 시야 결손(시교차 압박)',e:'두피 EEG와는 관계가 없어요',t:'시상하부와 깔때기 줄기로 이어진 콩알만 한 내분비샘이에요.',
+q:['성장호르몬을 내보내는 콩알만 한 샘은?','사례: 손발이 커지고 턱이 튀어나오는 말단비대증. 원인이 되는 부위는?','시상하부 아래 줄기에 매달린 "내분비 지휘자"는?']},
+midbrain:{n:'중간뇌',en:'Midbrain',c:'#90CAF9',s:{med:'M204,156 L236,154 L238,182 L202,184 Z'},l:{med:[244,168,'start']},f:'눈 움직임, 동공 반사, 시각·청각 반사, 도파민 신경(흑질)',x:'눈 움직임 장애, 파킨슨병(흑질 손상)',e:'두피 EEG로 직접 측정하기 어려워요',t:'파킨슨병에서 줄어드는 흑질이 여기 있어요.',
+q:['흑질이 있어 파킨슨병과 관련된 뇌줄기 맨 윗부분은?','동공 빛 반사 중추가 있는 뇌줄기 부위는?','뇌줄기 세 부분 중 가장 위쪽은?']},
+pons:{n:'다리뇌',en:'Pons',c:'#80DEEA',s:{med:'M200,184 L238,182 C244,196 244,208 238,216 L200,218 C192,208 192,194 200,184 Z'},l:{med:[188,210,'end']},f:'대뇌와 소뇌 사이 정보 중계, 호흡 조절 보조, 렘수면',x:'감금 증후군 (의식은 있지만 눈만 움직일 수 있음)',e:'청성뇌간유발전위(ABR)의 일부 파형이 이 높이에서 생겨요',t:'앞쪽이 다리(교량)처럼 불룩해서 "교뇌"라고도 해요.',
+q:['뇌줄기 가운데 불룩 튀어나온 부분은?','사례: 의식은 또렷한데 눈만 깜빡여 소통하는 "감금 증후군". 손상 부위는?','렘수면 생성에 중요한 뇌줄기 부위는?']},
+medulla:{n:'숨뇌',en:'Medulla oblongata',c:'#C5E1A5',s:{med:'M202,218 L238,216 L236,262 L214,264 Z'},l:{med:[244,250,'start']},f:'호흡, 심박, 혈압, 삼킴, 기침 반사',x:'호흡 정지, 삼킴 곤란 (생명이 위험해요)',e:'두피 EEG로 직접 측정할 수 없어요',t:'척수와 바로 이어지는 뇌줄기 맨 아래예요. 연수라고도 해요.',
+q:['호흡과 심박 중추가 있는 뇌줄기 맨 아래는?','척수와 바로 이어지는 뇌 부분은?','기침과 삼킴 반사의 중추는?']},
+v1:{n:'일차시각피질',en:'Primary visual cortex (V1)',c:'#4DB6AC',s:{med:'M354,128 C332,140 302,148 282,156 C302,164 332,170 352,166 C357,152 357,140 354,128 Z'},l:{med:[322,122]},f:'시각 정보의 1차 처리 (방향, 대비, 위치)',x:'반대쪽 시야 결손 (동측반맹)',e:'O1 · O2 · Oz (시각유발전위 VEP)',t:'안쪽 면 새발톱고랑을 따라 있어요. 바깥에서는 후두극에 조금만 보여요.',
+q:['눈에서 온 시각 정보가 처음 도착하는 피질은?','새발톱고랑을 따라 있는 피질은?','한쪽이 손상되면 반대쪽 시야가 사라지는 곳은?']},
+basal:{n:'기저핵',en:'Basal ganglia (striatum)',c:'#7FB3F0',s:{deep:'M130,130 C128,112 162,104 200,108 C236,112 256,124 262,134 C250,128 232,121 200,119 C174,117 156,121 150,130 C164,126 184,130 188,144 C190,158 172,166 154,164 C138,162 130,148 130,130 Z',cor:[[150,116,11,10],[250,116,11,10],[116,148,11,20],[284,148,11,20]]},l:{deep:[128,100,'end'],cor:[146,142]},f:'운동 시작·조절, 습관 학습, 보상',x:'파킨슨병, 헌팅턴병 같은 운동 장애',e:'두피 EEG로는 어렵고, 파킨슨병 뇌심부자극(DBS) 때 베타 진동을 기록해요',t:'관상면에서 보이는 꼬리핵(위)과 조가비핵(옆)이 선조체를 이뤄요.',
+q:['움직임을 시작하고 조절하며 파킨슨병과 관련된 구조는?','습관 학습과 보상에 관여하는 꼬리핵·조가비핵 무리는?','헌팅턴병에서 먼저 위축되는 구조는?']},
+amyg:{n:'편도체',en:'Amygdala',c:'#EF9A9A',s:{deep:[140,196,8,8]},l:{deep:[130,214,'end']},f:'공포·위협 감지, 감정 기억',x:'공포 인식 저하',e:'두피 EEG로는 어렵고, 깊은 전극(sEEG)이 필요해요',t:'"아몬드"를 뜻하는 그리스어에서 이름이 왔어요.',
+q:['공포와 위협을 감지하는 아몬드 모양 구조는?','감정이 실린 기억을 강하게 새기는 데 관여하는 곳은?','측두엽 안쪽, 해마 바로 앞에 있는 감정 중추는?']},
+hippo:{n:'해마',en:'Hippocampus',c:'#A5D6A7',s:{deep:'M154,197 C186,196 220,191 248,177 C256,172 266,174 262,184 C240,201 200,207 158,207 C150,207 148,199 154,197 Z',cor:[[128,208,13,7],[272,208,13,7]]},l:{deep:[214,222],cor:[128,228]},f:'새로운 서술 기억 형성, 공간 기억',x:'전향성 기억상실 (새 기억을 못 만듦)',e:'두피로는 어렵고, 깊은 전극(sEEG)으로 세타파를 기록해요',t:'환자 H.M.은 이 부위를 포함한 수술 뒤 새 기억을 만들지 못했어요.',
+q:['새로운 기억을 만드는 해마 모양 구조는?','환자 H.M.이 수술로 잃고 새 기억을 못 만들게 된 곳은?','길 찾기와 공간 기억(장소세포)과 관련된 곳은?','사례: 옛날 일은 기억하는데 방금 만난 사람을 금방 잊는 환자. 손상 부위는?']},
+insula:{n:'섬엽',en:'Insula',c:'#FFE082',s:{cor:[[86,150,5,20],[314,150,5,20]]},l:{cor:[86,124]},f:'몸 내부 감각(내수용 감각), 맛, 혐오감, 공감',x:'맛 감각 이상, 혐오 인식 저하',e:'외측고랑 깊숙이 있어 두피 EEG로 잘 잡히지 않아요',t:'외측고랑 안쪽에 숨어 있어 바깥에서는 보이지 않아요. 뇌섬엽이라고도 해요.',
+q:['외측고랑 깊숙이 숨은 "다섯 번째 엽"은?','맛과 혐오감을 처리하는 숨은 피질은?','심장 박동 같은 몸속 느낌을 알아채는 곳은?']},
+ventricle:{n:'측뇌실',en:'Lateral ventricle',c:'#B3E5FC',s:{cor:['M188,102 C172,102 160,110 164,122 C174,118 184,112 192,104 Z','M212,102 C228,102 240,110 236,122 C226,118 216,112 208,104 Z']},l:{cor:[200,128]},f:'뇌척수액이 차 있는 빈 공간, 뇌를 띄우고 보호',x:'수두증 (뇌척수액이 고여 뇌실이 커짐)',e:'뇌척수액은 전기가 잘 통해서 TIS·tDCS 전류 분포에 큰 영향을 줘요',t:'뇌척수액은 하루 약 500 mL씩 새로 만들어져요.',
+q:['뇌척수액이 차 있는 뇌 속 빈 방은?','사례: 뇌척수액이 고여 머리가 커지는 수두증. 커지는 곳은?','전기가 잘 통해서 뇌자극 시뮬레이션에서 꼭 따로 모델링하는, 액체가 찬 공간은?']}
+};
+/* EEG 10-20 전극 */
+const EC={F:'#FFB3C4',C:'#FFCC80',T:'#FFE08A',P:'#D7C8FF',O:'#A8E4FF',A:'#E2D8CC'};
+[['Fp1',166,47,'F','왼쪽 전전두피질 (이마)','눈 깜빡임·안구 움직임 잡음이 가장 크게 섞여요','Fp = Frontal pole(전두극), 홀수 = 왼쪽',['눈 깜빡임 잡음이 가장 심한 왼쪽 이마 전극은?']],
+['Fp2',234,47,'F','오른쪽 전전두피질 (이마)','눈 깜빡임 잡음 (안전도 대신 쓰기도 해요)','Fp = Frontal pole, 짝수 = 오른쪽',['눈 깜빡임 잡음이 가장 심한 오른쪽 이마 전극은?']],
+['F7',111,87,'F','왼쪽 아래 전두엽 (브로카 영역 근처)','언어 과제 반응, 옆눈질 잡음','F = Frontal, 7 = 왼쪽 바깥',['브로카 영역에 가장 가까운 왼쪽 전두 전극은?']],
+['F8',289,87,'F','오른쪽 아래 전두엽','옆눈질 잡음, 감정·주의 과제','F = Frontal, 8 = 오른쪽 바깥',['F7의 반대편, 오른쪽 아래 전두 전극은?']],
+['F3',153,92,'F','왼쪽 배외측 전전두피질(DLPFC)','우울증 rTMS·tDCS 자극 표적을 찾을 때 기준으로 써요','F = Frontal, 3 = 왼쪽',['우울증 뇌자극 표적(왼쪽 DLPFC)을 찾을 때 쓰는 전극은?']],
+['F4',247,92,'F','오른쪽 배외측 전전두피질','전두 알파 비대칭(F4와 F3 비교) 연구','F = Frontal, 4 = 오른쪽',['전두 알파 비대칭에서 F3과 짝을 이루는 오른쪽 전극은?']],
+['Fz',200,97,'F','전두 정중선 (앞쪽 띠이랑·보조운동영역 방향)','작업기억 중 전두 정중선 세타파','z = zero, 정중선',['집중할 때 전두 정중선 세타파가 커지는 전극은?']],
+['T7',90,152,'T','왼쪽 중간 측두엽','청각·언어 처리, 측두엽 뇌전증 극파','T = Temporal, 옛 이름 T3',['옛 이름이 T3인 왼쪽 측두 전극은?']],
+['T8',310,152,'T','오른쪽 중간 측두엽','측두엽 뇌전증 극파, 씹기 근전도 잡음','T = Temporal, 옛 이름 T4',['옛 이름이 T4인 오른쪽 측두 전극은?']],
+['C3',145,152,'C','왼쪽 중심부 (오른손 운동·감각피질)','오른손 운동 상상 시 뮤(8~13 Hz) 감소','C = Central, 3 = 왼쪽',['오른손 운동 상상 BCI에서 가장 중요한 전극은?','오른손 운동피질 바로 위 전극은?']],
+['C4',255,152,'C','오른쪽 중심부 (왼손 운동·감각피질)','왼손 운동 상상 시 뮤 감소','C = Central, 4 = 오른쪽',['왼손 운동피질 바로 위 전극은?']],
+['Cz',200,152,'C','정수리 중앙 (다리 운동·감각피질)','기준 전극으로도 쓰고, 청각 N100이 크게 잡혀요','C = Central, z = 정중선',['정수리 한가운데 있는 전극은?','다리 운동피질 위에 있는 정중선 전극은?']],
+['P7',111,217,'P','왼쪽 측두-두정-후두 경계','글자·얼굴 인식 관련 N170','P = Parietal, 옛 이름 T5',['옛 이름이 T5인 전극은?']],
+['P8',289,217,'P','오른쪽 측두-두정-후두 경계','얼굴 인식 N170이 오른쪽에서 더 크게 나와요','P = Parietal, 옛 이름 T6',['얼굴을 볼 때 N170이 크게 나오는 오른쪽 뒤 옆 전극은?']],
+['P3',153,212,'P','왼쪽 두정엽','공간·주의 과제','P = Parietal, 3 = 왼쪽',['왼쪽 두정엽 위, Pz와 P7 사이 전극은?']],
+['P4',247,212,'P','오른쪽 두정엽','공간 주의 (오른쪽 두정엽이 우세)','P = Parietal, 4 = 오른쪽',['오른쪽 두정엽 위, Pz와 P8 사이 전극은?']],
+['Pz',200,207,'P','두정 정중선','P300이 가장 크게 측정되는 곳','P = Parietal, z = 정중선',['P300이 가장 크게 나오는 전극은?']],
+['O1',166,257,'O','왼쪽 후두엽 (오른쪽 시야 처리)','눈 감으면 알파파 증가, 시각유발전위','O = Occipital, 1 = 왼쪽',['오른쪽 시야를 처리하는 왼쪽 뒤통수 전극은?','눈을 감으면 알파파가 커지는 왼쪽 뒤통수 전극은?']],
+['O2',234,257,'O','오른쪽 후두엽 (왼쪽 시야 처리)','눈 감으면 알파파 증가','O = Occipital, 2 = 오른쪽',['왼쪽 시야를 처리하는 오른쪽 뒤통수 전극은?']],
+['A1',60,152,'A','왼쪽 귓불 (뇌 위가 아니에요)','기준(reference) 전극','A = Auricular(귀), 1 = 왼쪽',['왼쪽 귓불의 기준 전극은?']],
+['A2',340,152,'A','오른쪽 귓불','기준 전극, 양쪽 귓불을 묶어 쓰기도 해요','A = Auricular, 2 = 오른쪽',['오른쪽 귓불의 기준 전극은?']]
+].forEach(([n,x,y,g,f,o,e,q])=>{R['e_'+n]={n,en:'10-20 전극 '+n,c:EC[g],s:{eeg:[x,y,11,11]},l:{eeg:[x,y+2.6]},f,x:o,e,t:'10-20 시스템: 이웃 전극 사이 거리가 머리 둘레의 10% 또는 20%예요. 홀수는 왼쪽, 짝수는 오른쪽, z는 정중선이에요.',q:[`${n} 전극을 찾아 눌러 보세요`,...q],el:1}});
+const IDS=Object.keys(R),IN=v=>IDS.filter(k=>R[k].s[v]),HOME=id=>Object.keys(R[id].s)[0];
+const isEl=id=>!!R[id].el;
+
+/* ================= 게임 설정 ================= */
+const ST=[
+{n:'엽의 숲',v:['lat'],c:'#FF8FA3',x:9,y:72},
+{n:'기능의 도시',v:['func'],c:'#7FB8FF',x:25,y:30},
+{n:'안쪽 계곡',v:['med'],c:'#B58CF0',x:41,y:72},
+{n:'깊은 동굴',v:['deep','cor'],c:'#5FC495',x:57,y:30},
+{n:'전극 마을',v:['eeg'],c:'#F5A43A',x:73,y:72},
+{n:'망각 몬스터',v:'boss',c:'#7A4FD6',x:90,y:30}];
+const DIFF={easy:{n:'쉬움',t:20,h:5,hint:3,time:2,mul:1},normal:{n:'보통',t:13,h:3,hint:2,time:1,mul:1},hard:{n:'어려움',t:8,h:3,hint:1,time:0,mul:1.5}};
+const ACH={first:['첫 발걸음','스테이지 처음 클리어'],perfect:['완벽주의자','실수 없이 클리어'],nohint:['혼자 힘으로','아이템 없이 클리어'],combo10:['시냅스 폭주','콤보 10 달성'],fever:['피버 타임','피버 모드 첫 진입'],eeg:['전극 장인','전극 마을 클리어'],review:['복습왕','오답 노트 클리어'],boss:['망각 퇴치','보스 격파'],hard:['강철 뉴런','어려움으로 보스 격파'],dex:['뇌 박사','도감 전부 수집']};
+const CHEER=['좋았어!','천재인데?','뉴런이 반짝반짝!','완벽해!','시냅스 연결 성공!','그거야!'];
+const OOPS=['괜찮아, 해설 보고 가자!','아깝다! 다음엔 맞힐 거야','틀려야 기억에 남아!'];
+
+let SV={stars:[0,0,0,0,0,0],best:[0,0,0,0,0,0],dex:{},ach:{},wr:{},mute:false,music:true,diff:'normal'};
+try{const s=JSON.parse(localStorage.getItem('brainmap_save_v3')||'null');if(s)SV=Object.assign(SV,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('brainmap_save_v3',JSON.stringify(SV))}catch(e){}};
+
+/* ================= 도구 ================= */
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const starStr=n=>[0,1,2].map(i=>i<n?'★':'<span class="e">★</span>').join('');
+const dexCount=()=>IDS.filter(k=>SV.dex[k]).length;
+const wrongIds=()=>IDS.filter(k=>SV.wr[k]>0).sort((a,b)=>SV.wr[b]-SV.wr[a]);
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z" fill="#FFD966" stroke="#C99A1E" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const STAR0=STAR.replace('#FFD966','#EADFD2').replace('#C99A1E','#D3C5B5');
+const HEART=f=>`<svg viewBox="0 0 24 24" class="${f?'':'lost'}" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#FF6F91" stroke="#3D2F5C" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const NURO=(m='happy',s=52)=>`<svg width="${s}" height="${s}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#FF9EB1" stroke="#3D2F5C" stroke-width="2"/><circle cx="13" cy="16" r="2" fill="#3D2F5C"/><circle cx="23" cy="16" r="2" fill="#3D2F5C"/><circle cx="10" cy="21" r="2" fill="#FF7A95"/><circle cx="26" cy="21" r="2" fill="#FF7A95"/><path d="${m==='happy'?'M13 22 Q18 27 23 22':'M13 25 Q18 21 23 25'}" fill="none" stroke="#3D2F5C" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const BOSS='<svg width="70" height="62" viewBox="0 0 70 62" aria-hidden="true"><path d="M10 44 C2 40 4 24 16 24 C16 10 34 4 42 14 C54 8 66 20 60 32 C70 38 64 54 52 52 C46 60 28 60 22 54 C16 56 10 52 10 44 Z" fill="#9B6BE0" stroke="#fff" stroke-width="2.5"/><circle cx="27" cy="33" r="6" fill="#fff"/><circle cx="45" cy="33" r="6" fill="#fff"/><circle cx="28" cy="34" r="3" fill="#2E2445"/><circle cx="44" cy="34" r="3" fill="#2E2445"/><path d="M24 24 L32 28 M48 24 L40 28" stroke="#2E2445" stroke-width="3" stroke-linecap="round"/><path d="M28 45 Q36 40 44 45" fill="none" stroke="#2E2445" stroke-width="3" stroke-linecap="round"/></svg>';
+const IC={back:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#3D2F5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+home:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="#FFD966" stroke="#3D2F5C" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+bulb:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 1 3.5 10.9V16h-7v-2.1A6 6 0 0 1 12 3z" fill="#FFD966" stroke="#3D2F5C" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 19h5M10.5 21.5h3" stroke="#3D2F5C" stroke-width="1.8" stroke-linecap="round"/></svg>',
+clock:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="#9FE0FF" stroke="#3D2F5C" stroke-width="1.8"/><path d="M12 9v4l3 2M9 3h6" stroke="#3D2F5C" stroke-width="1.8" stroke-linecap="round"/></svg>',
+x:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#3D2F5C" stroke-width="3" stroke-linecap="round"/></svg>',
+lock:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
+zoom:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="#3D2F5C" stroke-width="2.2"/><path d="M15 15l5 5M10 7v6M7 10h6" stroke="#3D2F5C" stroke-width="2.2" stroke-linecap="round"/></svg>',
+note:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="#3D2F5C" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6" fill="#C9B8FF" stroke="#3D2F5C" stroke-width="1.6"/><circle cx="17" cy="16" r="2.6" fill="#C9B8FF" stroke="#3D2F5C" stroke-width="1.6"/></svg>',
+spk:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#FFD966" stroke="#3D2F5C" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="#3D2F5C" stroke-width="1.8" stroke-linecap="round"/></svg>'};
+
+/* ================= 소리 (클릭 뒤에만 울림) ================= */
+let AC=null;
+const ctx=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+function tone(f,d,type='triangle',w=0,v=.12,force){if(SV.mute&&!force)return;const a=ctx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SND={ok:()=>{tone(660,.12);tone(990,.18,'triangle',.08)},bad:()=>{tone(200,.25,'sawtooth',0,.07);tone(140,.3,'sawtooth',.1,.07)},tick:()=>tone(880,.05,'square',0,.04),go:()=>{tone(523,.1);tone(784,.25,'triangle',.1)},fever:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.14,'square',i*.07,.05)),clear:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',i*.1)),hit:()=>{tone(120,.15,'square',0,.09);tone(90,.2,'sawtooth',.05,.07)},click:()=>tone(520,.05,'triangle',0,.05),place:()=>tone(740,.08,'triangle',0,.08)};
+/* 배경음악: 직접 만든 4마디 루프 */
+const BGM={timer:null,next:0,step:0,mode:'calm'};
+const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],ARP=[0,1,2,1,0,2,1,2];
+function musicOn(mode){
+ BGM.mode=mode||BGM.mode;if(!SV.music||BGM.timer)return;const a=ctx();if(!a)return;
+ BGM.next=a.currentTime+.08;
+ BGM.timer=setInterval(()=>{const a=AC;if(!a)return;const sp=BGM.mode==='fever'?.17:BGM.mode==='boss'?.2:.27,oc=BGM.mode==='fever'?2:1;
+  while(BGM.next<a.currentTime+.25){const c=CH[Math.floor(BGM.step/8)%4],k=BGM.step%8,t=BGM.next-a.currentTime;
+   tone(c[ARP[k]]*oc,sp*.9,BGM.mode==='boss'?'square':'triangle',t,.028,true);
+   if(k%4===0)tone(c[0]/2,sp*3,'sine',t,.05,true);
+   BGM.next+=sp;BGM.step++}},50);
+}
+function musicOff(){clearInterval(BGM.timer);BGM.timer=null}
+function musicMode(m){BGM.mode=m}
+/* 앱을 백그라운드로 보내면 배경음악을 멈추고, 돌아오면 다시 켜요 */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BGM.timer){musicOff();BGM.paused=true}}else if(BGM.paused){BGM.paused=false;musicOn()}});
+
+/* ================= 효과 ================= */
+function burst(x,y,n=18){const cols=['#FF8FA3','#FFD966','#7BD3A8','#7FB8FF','#C9B8FF'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='fx pt';const a=Math.random()*Math.PI*2,r=50+Math.random()*90;p.style.cssText=`left:${x}px;top:${y}px;background:${pick(cols)};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),850)}}
+function floatTxt(x,y,t){const f=document.createElement('div');f.className='fx fl';f.style.left=x+'px';f.style.top=y+'px';f.textContent=t;document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function unlock(k){if(SV.ach[k])return null;SV.ach[k]=1;save();return k}
+
+/* ================= 보드 그리기 ================= */
+const shapes=s=>(typeof s==='string'||typeof s[0]==='number')?[s]:s;
+const one=s=>typeof s==='string'?`<path d="${s}"/>`:`<ellipse cx="${s[0]}" cy="${s[1]}" rx="${s[2]}" ry="${s[3]}"/>`;
+function board(v,mark={},labels=false){
+ const ids=IN(v);let h=bgHTML(v);
+ ids.forEach(id=>shapes(R[id].s[v]).forEach(s=>{if(typeof s!=='string'&&Math.min(s[2],s[3])<10)h+=`<ellipse class="halo" data-id="${id}" cx="${s[0]}" cy="${s[1]}" rx="${s[2]+6}" ry="${s[3]+6}"/>`}));
+ h+=ids.map(id=>`<g class="rg ${mark[id]||''}" data-id="${id}" fill="${R[id].c}" tabindex="0" role="button" aria-label="${esc(R[id].n)}">${shapes(R[id].s[v]).map(one).join('')}</g>`).join('');
+ h+=decoHTML(v);
+ const show=labels===true?ids:Array.isArray(labels)?labels:labels?[labels]:[];
+ h+=show.map(id=>{const l=R[id].l[v];return l?`<text class="lb ${isEl(id)?'el':''}" x="${l[0]}" y="${l[1]}" text-anchor="${l[2]||'middle'}">${esc(R[id].n)}</text>`:''}).join('');
+ return h;
+}
+function infoHTML(id){
+ const r=R[id],el=isEl(id);
+ return `<h3><span style="width:18px;height:18px;border-radius:6px;border:2px solid var(--ink);background:${r.c};flex:none"></span>${esc(r.n)}</h3><p class="en">${esc(r.en)} · ${Object.keys(r.s).map(v=>VW[v].n).join(', ')}</p>
+<dl class="rows"><dt>${el?'아래 부위':'하는 일'}</dt><dd>${esc(r.f)}</dd><dt>${el?'주로 보는 것':'다치면'}</dt><dd>${esc(r.x)}</dd><dt>${el?'이름 뜻':'EEG'}</dt><dd>${esc(r.e)}</dd></dl><p class="fact">${esc(r.t)}</p>`;
+}
+
+/* ================= 내 기록 (앱 버전: 공유 랭킹 대신 이 기기에 저장된 기록) ================= */
+const totalBest=()=>SV.best.reduce((a,b)=>a+b,0);
+
+/* ================= 화면 ================= */
+let G=null,timer=null,scr='title',back='title';
+function stop(){clearInterval(timer);timer=null;document.querySelectorAll('.over').forEach(o=>o.remove())}
+function calm(){stop();document.body.classList.remove('fever');musicMode('calm')}
+
+function title(){
+ scr='title';calm();
+ const tot=SV.stars.reduce((a,b)=>a+b,0);
+ app.innerHTML=`<div class="title"><div class="row" style="justify-content:space-between"><a class="icon" href="./index.html" aria-label="게임 고르기로">${IC.home}홈</a><span style="display:flex;gap:12px"><button class="icon" data-a="music" aria-pressed="${SV.music}" aria-label="배경음악">${IC.note}음악</button><button class="icon" data-a="mute" aria-pressed="${!SV.mute}" aria-label="효과음">${IC.spk}효과음</button></span></div>
+<svg class="hero" viewBox="20 20 380 280" aria-hidden="true">${board('lat')}<g transform="translate(316,28)">${NURO('happy',62)}</g></svg>
+<h1>뇌 지도 탐험</h1><p class="tag">뉴로와 함께 뇌 구석구석과 EEG 전극을 모험하자!</p>
+<div class="meta"><span class="chip">★ ${tot} / ${ST.length*3}</span><span class="chip">도감 ${dexCount()} / ${IDS.length}</span><span class="chip">업적 ${Object.keys(SV.ach).length} / ${Object.keys(ACH).length}</span></div>
+<div class="row"><button class="btn p" data-a="map" style="min-width:220px">모험 시작</button><button class="btn" data-a="dex">도감</button><button class="btn" data-a="rank">내 기록</button></div></div>`;
+ app.querySelectorAll('.hero .rg').forEach(e=>{e.removeAttribute('tabindex');e.removeAttribute('role');e.style.cursor='default'});
+}
+function map(){
+ scr='map';calm();
+ const open=i=>i===0||SV.stars[i-1]>0,cur=ST.findIndex((s,i)=>open(i)&&!SV.stars[i]),w=wrongIds();
+ app.innerHTML=`<div class="top"><button class="icon" data-a="title" aria-label="처음으로">${IC.back}</button><h2>모험 지도</h2>
+<div class="diff" role="group" aria-label="난이도">${Object.entries(DIFF).map(([k,d])=>`<button data-df="${k}" aria-pressed="${SV.diff===k}">${d.n}</button>`).join('')}</div></div>
+<div class="map"><svg class="path" viewBox="0 0 100 56" aria-hidden="true"><path d="M9 40 C17 40 17 17 25 17 C33 17 33 40 41 40 C49 40 49 17 57 17 C65 17 65 40 73 40 C81 40 82 17 90 17" fill="none" stroke="#F0DCC4" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><circle cx="5" cy="8" r="3.4" fill="#FFE3EA"/><circle cx="95" cy="48" r="4.4" fill="#E9E2FF"/><circle cx="49" cy="50" r="2.6" fill="#DFF5E8"/><circle cx="66" cy="6" r="2.4" fill="#FFF0C2"/></svg>
+${ST.map((s,i)=>`<button class="node ${open(i)?'':'lock'} ${i===cur?'cur':''}" style="left:${s.x}%;top:${s.y}%" data-st="${i}" ${open(i)?'':'disabled'} aria-label="${esc(s.n)}${open(i)?'':' (잠김)'}"><div class="disc" style="background:${s.c}">${open(i)?(s.v==='boss'?'!':i+1):IC.lock}</div><b>${esc(s.n)}</b><div class="stars">${starStr(SV.stars[i])}</div></button>`).join('')}</div>
+<div class="subgrid"><div class="card"><h3 style="font-size:20px">오답 노트</h3><p style="margin:6px 0 12px;color:var(--sub);font-size:15px">${w.length?`자주 틀린 부위 ${w.length}곳을 모아 복습해요. 맞히면 목록에서 줄어들어요.`:'아직 틀린 부위가 없어요. 스테이지를 플레이하면 여기에 모여요.'}</p>
+<button class="btn p" data-a="review" ${w.length?'':'disabled'} style="width:100%">복습 시작 ${w.length?`(${w.length})`:''}</button>
+<div class="row" style="margin-top:12px;justify-content:stretch"><button class="btn" data-a="dex" style="flex:1">도감</button><button class="btn" data-a="rank" style="flex:1">내 기록</button></div></div>
+<div class="card"><h3 style="font-size:20px">업적</h3><div class="ach">${Object.entries(ACH).map(([k,a])=>`<div class="${SV.ach[k]?'on':''}"><b>${SV.ach[k]?'★ ':''}${esc(a[0])}</b>${esc(a[1])}</div>`).join('')}</div></div></div>`;
+}
+/* 도감 */
+let dv='lat',dsel=null,zoomOn=false;
+function dex(){
+ scr='dex';calm();
+ const ids=IN(dv);if(!ids.includes(dsel))dsel=ids[0];
+ const list=IDS.filter(k=>HOME(k)===dv);
+ app.innerHTML=`<div class="top"><button class="icon" data-a="back" aria-label="뒤로">${IC.back}</button><h2>뇌 도감 ${dexCount()}/${IDS.length}</h2><span class="chip" style="font-size:15px">퀴즈에서 맞히면 수집!</span></div>
+<div class="dex"><section class="card board"><div class="tabs" role="group" aria-label="보기">${VKEYS.map(k=>`<button data-dv="${k}" aria-pressed="${k===dv}">${VW[k].n}</button>`).join('')}</div>
+<div class="bwrap ${zoomOn?'zoomed':''}"><svg class="brain" viewBox="${VW[dv].vb}" role="group" aria-label="${VW[dv].n} 그림">${board(dv,{[dsel]:'sel'},true)}</svg></div>
+<div class="bbar" style="margin-top:8px"><p style="margin:0;font-size:13.5px;color:var(--sub);flex:1">${esc(VW[dv].note)}</p><button class="icon" data-a="zoom" aria-pressed="${zoomOn}">${IC.zoom}확대</button></div></section>
+<div style="display:flex;flex-direction:column;gap:14px"><div class="card info">${infoHTML(dsel)}${SV.dex[dsel]?'':'<p style="margin:10px 0 0;color:var(--pk);font-size:14px">아직 수집하지 못했어요. 퀴즈에서 맞히면 도감에 등록돼요.</p>'}</div>
+<div class="card"><h3 style="font-size:18px;margin-bottom:8px">${VW[dv].n} 카드</h3><div class="dgrid">${list.map(k=>`<button class="dc ${SV.dex[k]?'':'no'}" data-dk="${k}" aria-pressed="${k===dsel}"><i style="background:${R[k].c}"></i>${SV.dex[k]?esc(R[k].n):'???'}</button>`).join('')}</div></div></div></div>`;
+}
+/* 내 기록 (스테이지별 최고 점수) */
+function rank(){
+ scr='rank';calm();
+ const rows=ST.map((s,i)=>({n:s.n,c:s.c,best:SV.best[i]||0,st:SV.stars[i]||0}));
+ app.innerHTML=`<div class="top"><button class="icon" data-a="back" aria-label="뒤로">${IC.back}</button><h2>내 기록</h2><span class="chip" style="font-size:15px">최고 점수 합계 ${totalBest().toLocaleString()}</span></div>
+<div class="card"><p style="margin:0 0 12px;color:var(--sub);font-size:14px">스테이지별 최고 점수예요. 기록은 이 기기의 이 앱 안에만 저장돼요.</p>
+<ol class="rank">${rows.map((r,i)=>`<li><span class="no" style="color:${r.c}">${ST[i].v==='boss'?'!':i+1}</span><span><b class="j" style="font-size:18px">${esc(r.n)}</b><br><span class="stars" style="font-size:15px">${starStr(r.st)}</span></span><span class="pts">${r.best?r.best.toLocaleString():'-'}</span></li>`).join('')}</ol>
+<div class="grid3" style="margin-bottom:0"><div style="text-align:center"><b>${SV.stars.reduce((a,b)=>a+b,0)}</b><span>별</span></div><div style="text-align:center"><b>${dexCount()}/${IDS.length}</b><span>도감</span></div><div style="text-align:center"><b>${Object.keys(SV.ach).length}/${Object.keys(ACH).length}</b><span>업적</span></div></div></div>`;
+}
+
+/* ================= 문제 만들기 ================= */
+function mkQ(id,v,type){
+ v=v||HOME(id);
+ if(type==='mcq'){const pool=IN(v).filter(k=>k!==id&&R[k].f!==R[id].f);const others=shuffle(pool.length>=3?pool:IDS.filter(k=>k!==id&&isEl(k)===isEl(id))).slice(0,3);return{type,id,v,opts:shuffle([id,...others]),p:isEl(id)?'반짝이는 전극 아래에는 무엇이 있을까요?':'반짝이는 부위가 하는 일은?'}}
+ if(type==='match'){const ids=shuffle(IN(v)).slice(0,3);if(!ids.includes(id))ids[0]=id;return{type,id,v,ids:shuffle(ids),placed:{},sel:null,p:'이름표를 골라 알맞은 자리에 붙여 주세요'}}
+ return{type:'pick',id,v,p:pick(R[id].q)};
+}
+function stageQs(i){
+ const vs=ST[i].v,pool=[];vs.forEach(v=>IN(v).forEach(id=>pool.push([id,v])));
+ const types=shuffle(['pick','pick','pick','pick','pick','pick','mcq','mcq','match','match']);let o=[];
+ return types.map(t=>{if(!o.length)o=shuffle(pool);const [id,v]=o.pop();return mkQ(id,v,t)});
+}
+function reviewQs(){const w=wrongIds();let o=[];return Array.from({length:Math.min(10,Math.max(5,w.length))},(_,k)=>{if(!o.length)o=shuffle(w);const id=o.pop();return mkQ(id,null,k%3===2?'mcq':'pick')})}
+function bossQ(){const id=pick(IDS);const r=Math.random();return mkQ(id,pick(Object.keys(R[id].s)),r<.6?'pick':r<.82?'mcq':'match')}
+
+/* ================= 플레이 ================= */
+function start(i){
+ const D=DIFF[SV.diff],boss=i>=0&&ST[i].v==='boss',rev=i<0;
+ G={i,boss,rev,D,qs:boss?null:rev?reviewQs():stageQs(i),n:0,score:0,combo:0,maxc:0,fever:false,hearts:D.h,hp:150,maxhp:150,ok:0,wrong:[],hint:D.hint,time:D.time,used:false,done:true,t:D.t,tmax:D.t,cur:null,newAch:[]};
+ renderPlay();musicOn(boss?'boss':'calm');musicMode(boss?'boss':'calm');countdown(()=>nextQ());
+}
+const total=()=>G.boss?'∞':G.qs.length;
+function renderPlay(){
+ scr='play';const name=G.rev?'오답 노트':ST[G.i].n;
+ app.innerHTML=`<div class="hud"><div class="hearts" id="hearts" aria-label="남은 하트"></div>
+<div class="mid"><div class="sline"><span>${esc(name)} <small id="prog" style="color:var(--sub);font-size:15px"></small></span><span class="sc" id="score">0</span></div><div class="tbar" aria-hidden="true"><i id="tb"></i></div><div class="gauge" title="콤보 게이지"><i id="cg" style="width:0"></i></div></div>
+<div class="items"><button class="item" data-a="hint" aria-label="힌트 아이템">${IC.bulb}<span id="ih"></span></button><button class="item" data-a="time" aria-label="시간 추가 아이템">${IC.clock}<span id="it"></span></button><button class="item" data-a="quit" aria-label="그만하기">${IC.x}</button></div></div>
+${G.boss?`<div class="boss" id="boss">${BOSS}<div style="flex:1"><div class="j" style="font-size:18px;margin-bottom:4px">망각 몬스터 <span id="hpt"></span></div><div class="hp"><i id="hp"></i></div></div></div>`:''}
+<div class="banner"><span class="qn" id="qn">준비</span><p id="qt">곧 시작해요!</p></div>
+<section class="card board" id="bd"><div class="bbar"><span class="vtag" id="vt"></span><span id="ft"></span><button class="icon" data-a="zoom" aria-pressed="${zoomOn}">${IC.zoom}확대</button></div>
+<div class="bwrap ${zoomOn?'zoomed':''}" id="bw"><svg class="brain" id="brain" viewBox="${VW.lat.vb}" role="group" aria-label="뇌 그림"></svg></div>
+<div class="nuro"><div class="bub" id="say">준비됐어?</div><span id="face">${NURO()}</span></div><div id="toast"></div></section>
+<div id="opts"></div>`;
+ hud();
+}
+function hud(){
+ if(scr!=='play')return;
+ $('#hearts').innerHTML=Array.from({length:G.D.h},(_,i)=>HEART(i<G.hearts)).join('');
+ $('#score').textContent=G.score.toLocaleString();
+ $('#prog').textContent=`${G.boss?'':Math.min(G.n+1,total())+'/'+total()+' · '}콤보 x${G.combo} · ${G.D.n}`;
+ const tb=$('#tb');tb.style.width=(G.t/G.tmax*100)+'%';tb.classList.toggle('low',G.t<4);
+ $('#cg').style.width=Math.min(100,G.combo/5*100)+'%';
+ $('#ih').textContent=G.hint;$('#it').textContent=G.time;
+ app.querySelector('[data-a=hint]').disabled=!G.hint||G.done;app.querySelector('[data-a=time]').disabled=!G.time||G.done;
+ $('#ft').innerHTML=G.fever?'<span class="feverTag">FEVER x2</span>':'';
+ if(G.boss){$('#hp').style.width=(G.hp/G.maxhp*100)+'%';$('#hpt').textContent=`${Math.max(0,G.hp)} / ${G.maxhp}`}
+}
+function talk(t,m='happy'){const s=$('#say');if(s)s.textContent=t;const f=$('#face');if(f)f.innerHTML=NURO(m)}
+function countdown(cb){
+ const o=document.createElement('div');o.className='over';document.body.appendChild(o);let n=3;
+ const step=()=>{if(scr!=='play'){o.remove();return}o.innerHTML=`<div class="cd">${n>0?n:'GO!'}</div>`;n>0?SND.tick():SND.go();if(n-->0)setTimeout(step,650);else setTimeout(()=>{o.remove();cb()},500)};step();
+}
+function drawQ(mark={},labels=false){const q=G.cur,svg=$('#brain');svg.setAttribute('viewBox',VW[q.v].vb);svg.innerHTML=board(q.v,mark,labels)}
+function optsHTML(){
+ const q=G.cur;
+ if(q.type==='mcq')return `<div class="opts">${q.opts.map(o=>`<button class="opt" data-op="${o}">${esc(R[o].f)}</button>`).join('')}</div>`;
+ if(q.type==='match')return `<div class="lbls">${q.ids.map(o=>`<button class="lbl" data-lb="${o}" aria-pressed="${q.sel===o}" ${q.placed[o]?'disabled':''}>${esc(R[o].n)}</button>`).join('')}</div>`;
+ return '';
+}
+function nextQ(){
+ if(scr!=='play')return;
+ if(!G.boss&&G.n>=G.qs.length)return finish(true);
+ if(G.boss&&G.hp<=0)return finish(true);
+ const q=G.boss?bossQ():G.qs[G.n];
+ G.cur=q;G.done=false;G.hinted=false;G.tmax=G.D.t*(q.type==='match'?2:1);G.t=G.tmax;
+ $('#qn').textContent=G.boss?'BOSS':`Q${G.n+1}`;$('#qt').textContent=q.p;$('#vt').textContent=VW[q.v].n;
+ drawQ(q.type==='mcq'?{[q.id]:'sel'}:{});$('#toast').innerHTML='';$('#opts').innerHTML=optsHTML();
+ talk(G.fever?'피버 중! 점수 두 배야!':q.type==='match'?'이름표 먼저, 그다음 자리!':q.type==='mcq'?'반짝이는 곳을 보고 골라!':pick(['어디일까?','정답 부위를 눌러!','천천히, 하지만 빠르게!']));
+ hud();clearInterval(timer);
+ timer=setInterval(()=>{if(document.hidden)return;G.t=Math.max(0,G.t-.1);hud();if(G.t<=0)resolve(false,null,null)},100);
+}
+function useItem(k){
+ if(G.done)return;const q=G.cur;
+ if(k==='hint'&&G.hint&&!G.hinted){
+  G.hint--;G.hinted=true;G.used=true;SND.click();
+  if(q.type==='pick'){const o=pick(IN(q.v).filter(x=>x!==q.id));drawQ({[q.id]:'hint',[o]:'hint'});talk('반짝이는 둘 중 하나야!')}
+  else if(q.type==='mcq'){shuffle(q.opts.filter(o=>o!==q.id)).slice(0,2).forEach(o=>{const b=app.querySelector(`[data-op="${o}"]`);if(b)b.disabled=true});talk('보기를 두 개 지웠어!')}
+  else{const o=q.ids.find(x=>!q.placed[x]);if(o)place(o,o,true);talk('하나는 내가 붙여 줄게!')}
+ }
+ if(k==='time'&&G.time){G.time--;G.used=true;SND.click();G.t=Math.min(G.tmax+5,G.t+5);talk('시간 5초 추가!')}
+ hud();
+}
+function place(label,target,auto){
+ const q=G.cur;
+ if(label!==target)return resolve(false,null,target,label);
+ q.placed[label]=1;q.sel=null;if(!auto)SND.place();
+ const marks={};Object.keys(q.placed).forEach(k=>marks[k]='done');
+ drawQ(marks,Object.keys(q.placed));$('#opts').innerHTML=optsHTML();
+ if(Object.keys(q.placed).length===q.ids.length)resolve(true,null,null);
+ else talk('딱 맞아! 다음 이름표!');
+}
+function regionClick(id,ev){
+ if(G.done)return;const q=G.cur;
+ if(!R[id].s[q.v])return;
+ if(q.type==='pick')return resolve(id===q.id,ev,id);
+ if(q.type==='match'){if(q.placed[id])return;if(!q.sel){talk('먼저 아래 이름표를 골라 줘!');return}return place(q.sel,id,false,ev)}
+}
+function resolve(ok,ev,got,label){
+ if(!G||G.done)return;G.done=true;clearInterval(timer);
+ const q=G.cur,mark={},labs=[];
+ if(q.type==='match'){q.ids.forEach(k=>{mark[k]='ok';labs.push(k)});if(got&&!ok)mark[got]='bad'}
+ else{mark[q.id]='ok';labs.push(q.id);if(got&&got!==q.id)mark[got]='bad'}
+ drawQ(mark,labs);
+ if(q.type==='mcq')app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.op===q.id)b.classList.add('ok');else if(b.dataset.op===got)b.classList.add('bad')});
+ if(q.type==='match')app.querySelectorAll('.lbl').forEach(b=>b.disabled=true);
+ const pt=(ev&&ev.clientX)?{x:ev.clientX,y:ev.clientY}:(()=>{const b=$('#brain').getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}})();
+ const key=q.type==='match'?(label||q.id):q.id;
+ if(ok){
+  G.combo++;G.ok++;G.maxc=Math.max(G.maxc,G.combo);
+  if(!G.fever&&G.combo>=5){G.fever=true;document.body.classList.add('fever');SND.fever();musicMode('fever');const a=unlock('fever');if(a)G.newAch.push(a)}
+  if(G.combo>=10){const a=unlock('combo10');if(a)G.newAch.push(a)}
+  let gain=100+Math.min(G.combo,10)*15+Math.round(G.t*6);if(q.type==='match')gain+=80;if(G.hinted)gain=Math.round(gain/2);if(G.fever)gain*=2;gain=Math.round(gain*G.D.mul);G.score+=gain;
+  (q.type==='match'?q.ids:[q.id]).forEach(k=>{SV.dex[k]=1;if(SV.wr[k])SV.wr[k]=Math.max(0,SV.wr[k]-1)});save();
+  if(dexCount()===IDS.length){const a=unlock('dex');if(a)G.newAch.push(a)}
+  SND.ok();burst(pt.x,pt.y);floatTxt(pt.x,pt.y,'+'+gain);
+  if(G.boss){const dmg=12+Math.min(G.combo,8)*2;G.hp=Math.max(0,G.hp-dmg);const b=$('#boss');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');SND.hit();const r=b.getBoundingClientRect();floatTxt(r.left+60,r.top+20,'-'+dmg)}
+  talk(pick(CHEER));
+  $('#toast').innerHTML=`<div class="toast"><h3><span class="ok">정답! ${esc(q.type==='match'?'이름표 완성':R[q.id].n)}</span><span>+${gain}</span></h3><p>${esc(q.type==='match'?q.ids.map(k=>R[k].n).join(', '):R[q.id].f)}</p></div>`;
+  hud();setTimeout(()=>{if(scr==='play'&&G.cur===q){if(!G.boss)G.n++;nextQ()}},1300);
+ }else{
+  G.combo=0;if(G.fever){G.fever=false;document.body.classList.remove('fever');musicMode(G.boss?'boss':'calm')}
+  G.hearts--;SV.wr[key]=(SV.wr[key]||0)+1;save();G.wrong.push({id:key,p:q.p,got});
+  SND.bad();const bd=$('#bd');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake');
+  talk(got?pick(OOPS):'시간 끝!','sad');
+  const last=G.hearts<=0,r=R[key];
+  const head=q.type==='match'?(got?`${esc(R[label].n)} 자리가 아니에요!`:'시간 초과!'):q.type==='mcq'?(got?'아쉬워요!':'시간 초과!'):(got?`그건 ${esc(R[got].n)}!`:'시간 초과!');
+  $('#toast').innerHTML=`<div class="toast"><h3><span class="bad">${head}</span><span>정답: ${esc(r.n)}</span></h3><p>${esc(r.f)}<br><span style="color:var(--sub)">${isEl(key)?'이름 뜻':'EEG'}: ${esc(r.e)}</span></p><button class="btn ${last?'':'p'}" data-a="cont">${last?'결과 보기':'계속하기'}</button></div>`;
+  hud();setTimeout(()=>{const c=app.querySelector('[data-a=cont]');if(c)c.focus({preventScroll:true})},50);
+ }
+}
+function cont(){if(G.hearts<=0)return finish(false);if(!G.boss)G.n++;nextQ()}
+function finish(win){
+ stop();document.body.classList.remove('fever');musicMode('calm');
+ const i=G.i,miss=G.wrong.length;let stars=0;
+ if(win){
+  stars=G.boss?Math.min(3,G.hearts):(miss===0?3:miss<=2?2:1);
+  if(i>=0)SV.stars[i]=Math.max(SV.stars[i],stars);
+  ['first',miss===0&&'perfect',!G.used&&'nohint',G.boss&&'boss',G.boss&&SV.diff==='hard'&&'hard',i===4&&'eeg',G.rev&&'review'].forEach(k=>{if(k){const a=unlock(k);if(a)G.newAch.push(a)}});
+  SND.clear();
+ }
+ const nb=i>=0&&G.score>SV.best[i];if(nb)SV.best[i]=G.score;save();
+ scr='result';
+ app.innerHTML=`<div class="res"><div class="card"><h2>${win?(G.boss?'보스 격파!':G.rev?'복습 완료!':'스테이지 클리어!'):'기억이 흐려졌어…'}</h2>
+<div class="bigstars">${[0,1,2].map(k=>(k<stars?STAR:STAR0).replace('<svg ',`<svg style="animation-delay:${.2+k*.25}s" `)).join('')}</div>
+<div class="score">${G.score.toLocaleString()}</div>${nb?'<p class="j" style="color:var(--pk);margin:4px 0 0;font-size:18px">최고 기록!</p>':''}
+<div class="grid3"><div><b>${G.ok}</b><span>정답</span></div><div><b>x${G.maxc}</b><span>최대 콤보</span></div><div><b>${dexCount()}/${IDS.length}</b><span>도감</span></div></div>
+${G.newAch.length?`<div class="newach">★ 새 업적: ${G.newAch.map(k=>esc(ACH[k][0])).join(', ')}</div>`:''}
+${miss?`<h3 style="font-size:19px;text-align:left;margin-bottom:8px">복습할 부위 (오답 노트에 저장됐어요)</h3><ul class="wl">${G.wrong.map(w=>`<li><b class="j">${esc(R[w.id].n)}</b> · ${esc(w.p)}<br>${esc(R[w.id].f)}${w.got&&R[w.got]?` <span style="color:var(--pk)">(고른 답: ${esc(R[w.got].n)})</span>`:''}</li>`).join('')}</ul>`:''}
+</div><div class="row" style="margin-top:18px"><button class="btn" data-a="map">지도</button><button class="btn" data-a="retry">다시 하기</button>${win&&i>=0&&i<ST.length-1?`<button class="btn p" data-a="nextst">다음 스테이지</button>`:''}</div></div>`;
+ if(win)setTimeout(()=>burst(innerWidth/2,innerHeight/3,40),300);
+}
+
+/* ================= 이벤트 ================= */
+app.addEventListener('click',e=>{
+ const r=e.target.closest('[data-id]');
+ if(r&&r.closest('svg.brain')){const id=r.dataset.id;if(scr==='play')regionClick(id,e);else if(scr==='dex'){dsel=id;SND.click();dex()}return}
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset.a;
+ if(b.dataset.st!=null){SND.click();musicOn();start(+b.dataset.st);return}
+ if(b.dataset.df){SV.diff=b.dataset.df;save();SND.click();map();return}
+ if(b.dataset.dv){dv=b.dataset.dv;SND.click();dex();return}
+ if(b.dataset.dk){dsel=b.dataset.dk;dv=HOME(dsel);SND.click();dex();return}
+ if(b.dataset.op){if(scr==='play'&&!G.done){const ok=b.dataset.op===G.cur.id;resolve(ok,e,b.dataset.op)}return}
+ if(b.dataset.lb){if(scr==='play'&&!G.done){G.cur.sel=b.dataset.lb;SND.click();$('#opts').innerHTML=optsHTML();talk(`좋아, 이제 ${R[b.dataset.lb].n} 자리를 눌러!`)}return}
+ if(a&&a!=='mute')SND.click();
+ if(a==='map'){musicOn();map()}
+ else if(a==='title')title();
+ else if(a==='dex'){back=scr;dex()}
+ else if(a==='rank'){back=scr;rank()}
+ else if(a==='back')(back==='map'?map:title)();
+ else if(a==='mute'){SV.mute=!SV.mute;save();title();SND.click()}
+ else if(a==='music'){SV.music=!SV.music;save();SV.music?musicOn():musicOff();title()}
+ else if(a==='zoom'){zoomOn=!zoomOn;b.setAttribute('aria-pressed',zoomOn);const w=app.querySelector('.bwrap');if(w)w.classList.toggle('zoomed',zoomOn)}
+ else if(a==='hint'||a==='time')useItem(a);
+ else if(a==='cont')cont();
+ else if(a==='quit'){stop();map()}
+ else if(a==='review'){musicOn();start(-1)}
+ else if(a==='retry')start(G.i);
+ else if(a==='nextst')start(G.i+1);
+});
+app.addEventListener('keydown',e=>{const r=e.target.closest('.rg');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+title();
+}
+</script>
+<script src="pwa_v2.js"></script>
+</body>
+</html>

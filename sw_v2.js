@@ -1,0 +1,17 @@
+/* 뉴로의 뇌 게임 서비스 워커 — build_v2.py가 만듦. 파일을 고치면 build를 다시 돌려 VERSION을 바꾸세요. */
+const VERSION='neuro-games-v2-3419b1bd';
+const ASSETS=["./", "index.html", "brain_map_v2.html", "tis_challenge_v2.html", "pwa_v2.js", "manifest_v2.webmanifest", "assets/fonts/fonts_v2.css", "assets/fonts/gowun-dodum-100-400-normal.woff2", "assets/fonts/gowun-dodum-101-400-normal.woff2", "assets/fonts/gowun-dodum-102-400-normal.woff2", "assets/fonts/gowun-dodum-103-400-normal.woff2", "assets/fonts/gowun-dodum-104-400-normal.woff2", "assets/fonts/gowun-dodum-105-400-normal.woff2", "assets/fonts/gowun-dodum-106-400-normal.woff2", "assets/fonts/gowun-dodum-107-400-normal.woff2", "assets/fonts/gowun-dodum-108-400-normal.woff2", "assets/fonts/gowun-dodum-109-400-normal.woff2", "assets/fonts/gowun-dodum-110-400-normal.woff2", "assets/fonts/gowun-dodum-111-400-normal.woff2", "assets/fonts/gowun-dodum-112-400-normal.woff2", "assets/fonts/gowun-dodum-113-400-normal.woff2", "assets/fonts/gowun-dodum-114-400-normal.woff2", "assets/fonts/gowun-dodum-115-400-normal.woff2", "assets/fonts/gowun-dodum-116-400-normal.woff2", "assets/fonts/gowun-dodum-117-400-normal.woff2", "assets/fonts/gowun-dodum-118-400-normal.woff2", "assets/fonts/gowun-dodum-119-400-normal.woff2", "assets/fonts/gowun-dodum-52-400-normal.woff2", "assets/fonts/gowun-dodum-98-400-normal.woff2", "assets/fonts/gowun-dodum-99-400-normal.woff2", "assets/fonts/gowun-dodum-latin-400-normal.woff2", "assets/fonts/jua-100-400-normal.woff2", "assets/fonts/jua-101-400-normal.woff2", "assets/fonts/jua-102-400-normal.woff2", "assets/fonts/jua-103-400-normal.woff2", "assets/fonts/jua-104-400-normal.woff2", "assets/fonts/jua-105-400-normal.woff2", "assets/fonts/jua-106-400-normal.woff2", "assets/fonts/jua-107-400-normal.woff2", "assets/fonts/jua-108-400-normal.woff2", "assets/fonts/jua-109-400-normal.woff2", "assets/fonts/jua-110-400-normal.woff2", "assets/fonts/jua-111-400-normal.woff2", "assets/fonts/jua-112-400-normal.woff2", "assets/fonts/jua-113-400-normal.woff2", "assets/fonts/jua-114-400-normal.woff2", "assets/fonts/jua-115-400-normal.woff2", "assets/fonts/jua-116-400-normal.woff2", "assets/fonts/jua-117-400-normal.woff2", "assets/fonts/jua-118-400-normal.woff2", "assets/fonts/jua-119-400-normal.woff2", "assets/fonts/jua-52-400-normal.woff2", "assets/fonts/jua-latin-400-normal.woff2", "assets/icons/apple-touch-icon_v2.png", "assets/icons/icon-192_v2.png", "assets/icons/icon-512_v2.png", "assets/icons/icon-maskable-512_v2.png"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(ASSETS)))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('neuro-games-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
+self.addEventListener('fetch',e=>{
+ const req=e.request;if(req.method!=='GET')return;
+ const url=new URL(req.url);if(url.origin!==location.origin)return;
+ /* 글꼴·아이콘: 캐시 먼저 / 페이지·스크립트: 네트워크 먼저, 끊기면 캐시 */
+ if(url.pathname.includes('/assets/')){
+  e.respondWith(caches.match(req).then(r=>r||fetch(req).then(res=>{const cp=res.clone();caches.open(VERSION).then(c=>c.put(req,cp));return res})));
+  return;
+ }
+ e.respondWith(fetch(req).then(res=>{if(res.ok){const cp=res.clone();caches.open(VERSION).then(c=>c.put(req,cp))}return res})
+  .catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||(req.mode==='navigate'?caches.match('index.html'):undefined))));
+});

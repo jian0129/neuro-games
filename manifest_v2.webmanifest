@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "뉴로의 뇌 게임",
+  "short_name": "뇌 게임",
+  "description": "뇌 지도 탐험(뇌 부위·EEG 전극 퀴즈)과 TIS 타겟 챌린지(시간 간섭 자극 퍼즐)",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF4E6",
+  "theme_color": "#FFF4E6",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "assets/icons/icon-192_v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512_v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512_v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "뇌 지도 탐험", "short_name": "뇌 지도", "url": "./brain_map_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] },
+    { "name": "TIS 타겟 챌린지", "short_name": "TIS", "url": "./tis_challenge_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] }
+  ]
+}
