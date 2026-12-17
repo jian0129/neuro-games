@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>뉴로의 뇌 게임</title>
-<meta name="description" content="뇌 부위·EEG 전극 퀴즈(뇌 지도 탐험)와 시간 간섭 자극 퍼즐(TIS 타겟 챌린지)을 담은 설치형 학습 게임">
+<meta name="description" content="뇌 부위·EEG 전극 퀴즈(뇌 지도 탐험), 시간 간섭 자극 퍼즐(TIS 타겟 챌린지), 자극 중 EEG 아티팩트 퍼즐(아티팩트 헌터)을 담은 설치형 학습 게임">
 <meta name="theme-color" content="#FFF4E6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@ a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--pu);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{max-width:1000px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+#app{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,28px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .chip{background:var(--card);border-radius:999px;padding:6px 14px;font-family:'Jua';font-size:15px;box-shadow:0 4px 0 var(--sh);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:9px;height:9px;border-radius:50%;background:var(--gn2)}
@@ -32,7 +32,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--pu);outline-offset:
 @keyframes bob{50%{transform:translateY(-8px)}}
 .hero h1{font-size:clamp(36px,7vw,60px);line-height:1.05;text-shadow:0 4px 0 #F7C9D4}
 .hero p{margin:6px 0 0;color:var(--sub);font-size:clamp(15px,2vw,18px)}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .game{display:flex;flex-direction:column;background:var(--card);border-radius:28px;box-shadow:0 7px 0 var(--sh);padding:16px;text-decoration:none;transition:transform .12s}
 .game:hover{transform:translateY(-3px)}
 .game:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sh)}
@@ -49,6 +49,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--pu);outline-offset:
 .prog span{font-family:'Jua';font-size:16px;color:#C99A1E;white-space:nowrap}
 .go{margin-top:12px;border-radius:18px;min-height:52px;display:grid;place-items:center;font-family:'Jua';font-size:20px;background:var(--pu);color:#fff;box-shadow:0 5px 0 var(--pu2)}
 .game.t .go{background:var(--B);box-shadow:0 5px 0 #2A68B8}
+.game.h .go{background:var(--pk);box-shadow:0 5px 0 #A92A52}
+@media(max-width:1000px) and (min-width:761px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .card{background:var(--card);border-radius:24px;box-shadow:0 6px 0 var(--sh);padding:16px 18px}
 .card h3{font-size:19px;margin-bottom:4px}
@@ -68,7 +70,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--pu);outline-offset:
 
 <header class="hero">
 <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#FF9EB1" stroke="#3D2F5C" stroke-width="2"/><circle cx="13" cy="16" r="2" fill="#3D2F5C"/><circle cx="23" cy="16" r="2" fill="#3D2F5C"/><circle cx="10" cy="21" r="2" fill="#FF7A95"/><circle cx="26" cy="21" r="2" fill="#FF7A95"/><path d="M13 22 Q18 27 23 22" fill="none" stroke="#3D2F5C" stroke-width="2.5" stroke-linecap="round"/></svg>
-<div><h1>뉴로의 뇌 게임</h1><p>뇌 지도를 익히고, 전기 자극으로 깊은 곳을 노려 봐요. 설치하면 인터넷 없이도 할 수 있어요.</p></div>
+<div><h1>뉴로의 뇌 게임</h1><p>뇌 지도를 익히고, 전기 자극으로 깊은 곳을 노리고, 자극 중 EEG의 가짜 피크를 잡아요. 설치하면 인터넷 없이도 할 수 있어요.</p></div>
 </header>
 
 <section class="games" aria-label="게임 고르기">
@@ -97,6 +99,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--pu);outline-offset:
 <div class="tags"><span>미션 7개</span><span>포락선 히트맵</span><span>맥놀이 파형</span><span>90초 보스</span></div>
 <div class="prog"><div class="bar"><b id="pb2" style="width:0"></b></div><span id="ps2">★ 0 / 21</span></div>
 <span class="go">플레이</span></a>
+<a class="game h" href="./artifact_hunter_v2.html">
+<div class="pv" style="background:#FFF2F5"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="10" y="14" width="300" height="152" rx="18" fill="#fff" stroke="#3D2F5C" stroke-width="3"/><path d="M24,140 L296,140" stroke="#E6D6C2" stroke-width="2"/>
+<path d="M24,132 L36,129 L46,134 L58,128 L70,133 L82,130 L92,134 L104,129 L114,132 L122,131 L128,46 L134,131 L146,129 L158,134 L170,128 L182,133 L194,130 L206,134 L218,129 L230,133 L242,128 L254,132 L266,129 L278,134 L296,130" fill="none" stroke="#7A4FD6" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="128" cy="78" r="30" fill="none" stroke="#3D2F5C" stroke-width="5"/><path d="M150,100 L178,128" stroke="#3D2F5C" stroke-width="9" stroke-linecap="round"/><text x="128" y="36" text-anchor="middle" font-family="Jua" font-size="16" fill="#D63F6C">Δf ?!</text>
+<g transform="translate(214,44) scale(1.9)"><circle cx="18" cy="18" r="15" fill="#FF9EB1" stroke="#3D2F5C" stroke-width="2"/><circle cx="13" cy="16" r="2" fill="#3D2F5C"/><circle cx="23" cy="16" r="2" fill="#3D2F5C"/><circle cx="10" cy="21" r="2" fill="#FF7A95"/><circle cx="26" cy="21" r="2" fill="#FF7A95"/><path d="M13 22 Q18 27 23 22" fill="none" stroke="#3D2F5C" stroke-width="2.5" stroke-linecap="round"/></g></svg></div>
+<span class="no">3편 · 측정 하드웨어 퍼즐</span><h2>아티팩트 헌터</h2>
+<p>TIS 자극 중 EEG에 생기는 Δf 가짜 피크를 잡아요. 게인·필터·반송파·자극기 절연을 바꾸면 스펙트럼이 실시간으로 바뀌어요!</p>
+<div class="tags"><span>미션 8개</span><span>실시간 스펙트럼</span><span>원인 분석</span><span>논문 근거</span></div>
+<div class="prog"><div class="bar"><b id="pb3" style="width:0"></b></div><span id="ps3">★ 0 / 24</span></div>
+<span class="go">플레이</span></a>
 </section>
 
 <section class="info">
@@ -106,16 +118,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--pu);outline-offset:
 <div class="card"><h3>기록 저장</h3><p>별·도감·업적은 이 기기, 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.</p></div>
 </section>
 
-<p class="foot">IRE-Lab 교육용 게임 · 2편은 2D 균질 원판 모델로 계산한 근사예요.</p>
+<p class="foot">IRE-Lab 교육용 게임 · 2편은 2D 균질 원판 모델, 3편은 팬텀 측정을 가정한 신호 체인 근사 모델이에요.</p>
 </main>
 <script>
 (function(){
  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
  const sum=a=>Array.isArray(a)?a.reduce((x,y)=>x+(+y||0),0):0;
- const b=get('brainmap_save_v3'),t=get('tis_challenge_v2');
- const s1=sum(b&&b.stars),s2=sum(t&&t.stars);
+ const b=get('brainmap_save_v3'),t=get('tis_challenge_v2'),h=get('artifact_hunter_v2');
+ const s1=sum(b&&b.stars),s2=sum(t&&t.stars),s3=sum(h&&h.stars);
  document.getElementById('ps1').textContent=`★ ${s1} / 18`;document.getElementById('pb1').style.width=(s1/18*100)+'%';
  document.getElementById('ps2').textContent=`★ ${s2} / 21`;document.getElementById('pb2').style.width=(s2/21*100)+'%';
+ document.getElementById('ps3').textContent=`★ ${s3} / 24`;document.getElementById('pb3').style.width=(s3/24*100)+'%';
  const net=document.getElementById('net'),nt=net.querySelector('span');
  const upd=()=>{net.classList.toggle('off',!navigator.onLine);nt.textContent=navigator.onLine?'온라인':'오프라인'};
  addEventListener('online',upd);addEventListener('offline',upd);upd();

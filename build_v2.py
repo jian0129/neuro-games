@@ -9,7 +9,7 @@ os.makedirs(f'{ROOT}/assets/icons', exist_ok=True)
 
 # ---------- 1. 폰트: 페이지에 쓰인 글자를 덮는 조각만 ----------
 chars = set()
-for f in ['index.html', 'brain_map_v2.html', 'tis_challenge_v2.html', 'pwa_v2.js']:
+for f in ['index.html', 'brain_map_v2.html', 'tis_challenge_v2.html', 'artifact_hunter_v2.html', 'pwa_v2.js']:
     chars |= set(open(f'{ROOT}/{f}', encoding='utf-8').read())
 chars |= set(chr(c) for c in range(0x20, 0x7F))  # ASCII 전체
 cps = {ord(c) for c in chars}
@@ -92,7 +92,7 @@ nuro(512, maskable=True).save(f'{ROOT}/assets/icons/icon-maskable-512_v2.png')
 nuro(180).save(f'{ROOT}/assets/icons/apple-touch-icon_v2.png')
 
 # ---------- 3. 서비스 워커 ----------
-files = ['./', 'index.html', 'brain_map_v2.html', 'tis_challenge_v2.html', 'pwa_v2.js', 'manifest_v2.webmanifest',
+files = ['./', 'index.html', 'brain_map_v2.html', 'tis_challenge_v2.html', 'artifact_hunter_v2.html', 'pwa_v2.js', 'manifest_v2.webmanifest',
          'assets/fonts/fonts_v2.css'] + [f'assets/fonts/{f}' for f in sorted(used)] + \
         [f'assets/icons/{f}' for f in sorted(os.listdir(f'{ROOT}/assets/icons'))]
 h = hashlib.sha1()

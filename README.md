@@ -1,6 +1,6 @@
 # 뉴로의 뇌 게임 (PWA v2)
 
-뇌 지도 탐험 + TIS 타겟 챌린지를 하나로 묶은 설치형 웹앱입니다. 외부 서버나 라이브러리 없이 정적 파일만으로 동작합니다.
+뇌 지도 탐험 + TIS 타겟 챌린지 + 아티팩트 헌터를 하나로 묶은 설치형 웹앱입니다. 외부 서버나 라이브러리 없이 정적 파일만으로 동작합니다.
 
 ## 파일 구성
 
@@ -9,13 +9,14 @@
 | `index.html` | 시작 화면 (게임 고르기, 별 진행률, 설치 버튼) — GitHub Pages 규칙상 이름 고정 |
 | `brain_map_v2.html` | 1편 뇌 지도 탐험 (공유 랭킹 → 이 기기 "내 기록"으로 대체) |
 | `tis_challenge_v2.html` | 2편 TIS 타겟 챌린지 (계산 모델·미션 기준 원본 그대로) |
+| `artifact_hunter_v2.html` | 3편 아티팩트 헌터 (TIS 중 EEG Δf 아티팩트 신호 체인 퍼즐, 미션 8개) |
 | `manifest_v2.webmanifest` | 앱 이름·아이콘·바로가기 |
 | `sw_v2.js` | 서비스 워커 (오프라인 캐시) |
 | `pwa_v2.js` | 서비스 워커 등록, 새 버전 알림 |
 | `assets/fonts/` | Jua·Gowun Dodum (OFL), 앱에 쓰인 글자 조각만 46개 (약 790 KB) |
 | `assets/icons/` | 192·512·maskable 512·Apple 180 아이콘 |
 
-저장 키는 원본과 같습니다 (`brainmap_save_v3`, `tis_challenge_v2`). 단, 저장소는 도메인별이라 claude.ai 아티팩트에서 쌓은 기록은 넘어오지 않습니다.
+저장 키는 원본과 같습니다 (`brainmap_save_v3`, `tis_challenge_v2`, `artifact_hunter_v2`). 단, 저장소는 도메인별이라 claude.ai 아티팩트에서 쌓은 기록은 넘어오지 않습니다.
 
 ## GitHub Pages 배포
 

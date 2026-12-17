@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아티팩트 헌터</title>
+<meta name="theme-color" content="#FFF4E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뉴로 게임">
+<link rel="manifest" href="manifest_v2.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192_v2.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon_v2.png">
+<link rel="stylesheet" href="assets/fonts/fonts_v2.css">
+<style>
+/* VOICE: 귀여운 퍼즐, 신호 체인은 진짜 공학
+   IDEA: 실험대 위 신호 체인 — 부품을 바꾸면 스펙트럼의 가짜 피크가 살아나거나 사라진다
+   COLOUR/TYPE: 1·2편과 같은 크림·핑크·보라 / Jua + Gowun Dodum
+   LAYOUT: 왼쪽 신호 체인 + 스펙트럼, 오른쪽 미션·부품·계기판, 좁으면 위아래 */
+:root{color-scheme:light;--bg:#FFF4E6;--ink:#3D2F5C;--sub:#655782;--card:#fff;--sh:#F0DCC4;--pu:#7A4FD6;--pu2:#5B35B0;--pk:#D63F6C;--A:#F0507E;--B:#3D8BEA;--gn:#7BD3A8;--gn2:#4FA97C;--ye:#FFD966;--rd:#E0405A}
+*{box-sizing:border-box;min-width:0}
+body{-webkit-tap-highlight-color:transparent;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Gowun Dodum',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.j{font-family:'Jua',sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pu);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+.card{background:var(--card);border-radius:26px;box-shadow:0 6px 0 var(--sh);padding:16px 18px}
+.btn{border:0;border-radius:18px;min-height:52px;padding:0 22px;font-family:'Jua';font-size:20px;background:var(--card);box-shadow:0 5px 0 var(--sh);transition:transform .08s}
+.btn.p{background:var(--pu);color:#fff;box-shadow:0 5px 0 var(--pu2)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+.btn:disabled{opacity:.45;transform:none;cursor:default}
+.icon{min-width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:0 4px 0 var(--sh);display:inline-grid;place-items:center;padding:0 12px;font-family:'Jua';font-size:16px;color:var(--ink);text-decoration:none;grid-auto-flow:column;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,3.4vw,32px)}
+.chip{background:var(--card);border-radius:999px;padding:7px 15px;font-family:'Jua';font-size:16px;box-shadow:0 4px 0 var(--sh);white-space:nowrap}
+.title{text-align:center;padding-top:clamp(6px,3vh,24px)}
+.title h1{font-size:clamp(44px,8vw,76px);line-height:1.05;text-shadow:0 5px 0 #F7C9D4}
+.title .tag{color:var(--sub);font-size:clamp(16px,2vw,19px);margin:12px 0 18px}
+.hero{width:min(460px,92%);height:auto;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;text-align:left;margin:22px 0}
+.how .card b{font-family:'Jua';font-weight:400;font-size:19px;display:block;margin-bottom:4px}
+.how .card p{margin:0;font-size:15px}
+.how svg{width:100%;height:auto;margin-bottom:8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.mc{border:0;text-align:left;border-radius:24px;background:var(--card);box-shadow:0 6px 0 var(--sh);padding:16px 18px;min-height:160px;display:flex;flex-direction:column;gap:6px}
+.mc .no{font-family:'Jua';font-size:15px;color:var(--pu)}
+.mc b{font-family:'Jua';font-weight:400;font-size:21px}
+.mc span.d{font-size:14px;color:var(--sub);flex:1}
+.mc:disabled{opacity:.5;cursor:default}
+.mc.boss{background:#2E2445;color:#fff;box-shadow:0 6px 0 #16102A}.mc.boss span.d{color:#CFC4EA}.mc.boss .no{color:#FFD966}
+.st{color:#E5BC3A;letter-spacing:2px;font-size:17px}.st .e{color:#DCCFC0}
+.note{font-size:13.5px;color:var(--sub)}
+/* 플레이 */
+.play{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.left{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+.chainh{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap}
+.blk{position:relative;flex:1 1 84px;border:2px solid var(--ink);border-radius:14px;padding:6px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.blk b{font-family:'Jua';font-weight:400;font-size:17px;line-height:1.2}
+.blk small{font-size:13px;color:var(--sub);line-height:1.3}
+.blk.bad{border:3px solid var(--rd)}
+.blk.bad::after{content:'!';position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--rd);color:#fff;font:14px/20px 'Jua';text-align:center}
+.wv{display:flex;align-items:center;flex:0 0 22px}
+.wv svg{width:22px;height:24px}
+.fixed{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fixed span{background:#F3ECE2;border-radius:999px;padding:3px 10px;font-size:13.5px;color:var(--sub)}
+.spec{width:100%;height:auto;display:block;background:#FFFBF5;border-radius:16px}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.shead h3{font-size:20px}
+.gauge{position:relative;height:16px;border-radius:999px;background:#F3E6D6;overflow:hidden;margin-top:6px}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .2s}
+.gauge em{position:absolute;top:0;bottom:0;left:95%;width:2px;background:var(--rd)}
+.panel{display:flex;flex-direction:column;gap:14px}
+.mhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mhead h3{font-size:21px;line-height:1.4}
+.goal{margin:6px 0 0;font-size:15px}
+.cons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cons span{background:#FFF1F4;border-radius:999px;padding:3px 10px;font-size:13.5px}
+.cons span.r{background:#EFE8FF}
+.grp{border-top:2px dashed #F0E2D0;padding-top:10px;margin-top:10px}
+.grp:first-child{border:0;padding:0;margin:0}
+.grp h4{font-family:'Jua';font-weight:400;font-size:18px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.grp h4 i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.ctl{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.ctl>span{color:var(--sub);font-size:14.5px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{border:2px solid #EADCCB;background:#FFFBF5;border-radius:12px;padding:3px 10px;font-family:'Jua';font-size:15px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg button:disabled{opacity:.4;cursor:default}
+.seg.lock button[aria-pressed=true]{background:#B7AACB;border-color:#B7AACB;opacity:1}
+.lk{font-size:12px;color:var(--sub);background:#F3ECE2;border-radius:999px;padding:1px 8px;font-family:'Gowun Dodum'}
+.trap button[data-v=true][aria-pressed=true]{background:var(--rd);border-color:var(--rd)}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.meter{background:#FFFBF5;border-radius:16px;padding:8px 6px;text-align:center}
+.meter b{font-family:'Jua';font-weight:400;font-size:20px;display:block;line-height:1.25;white-space:nowrap}
+.meter span{font-size:12px;color:var(--sub)}
+.meter.ok{background:#E3F6EC}.meter.no{background:#FFF0F0}
+.why{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.src{display:grid;grid-template-columns:7.6em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.src .bar{position:relative;height:12px;border-radius:999px;background:#F3E6D6;overflow:hidden}
+.src .bar i{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.src .bar em{position:absolute;top:-2px;bottom:-2px;left:60%;width:2px;background:var(--ink);opacity:.6}
+.src b{font-family:'Jua';font-weight:400;text-align:right;white-space:nowrap}
+.nuro{display:flex;align-items:flex-end;gap:8px}
+.bub{background:var(--ink);color:#fff;border-radius:16px 16px 16px 4px;padding:8px 13px;font-size:15px}
+.over{position:fixed;inset:0;background:rgba(61,47,92,.38);display:grid;place-items:center;z-index:30;padding:16px}
+.modal{background:var(--card);border-radius:28px;padding:24px;max-width:560px;width:100%;text-align:center;animation:up .25s ease-out;max-height:92vh;overflow:auto}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+.modal h2{font-size:34px}
+.learn{background:#F4EEFF;border-radius:18px;padding:12px 16px;text-align:left;font-size:15px;margin-top:12px}
+.learn b{font-family:'Jua';font-weight:400;font-size:18px;color:var(--pu2)}
+.bigst{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.bigst svg{width:72px;height:72px;opacity:0;animation:stin .5s forwards}
+@keyframes stin{from{transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+.fx{position:fixed;pointer-events:none;z-index:50;width:10px;height:10px;border-radius:3px;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.tip{background:#FFF8E1;border-radius:16px;padding:10px 14px;font-size:14.5px}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}.left{position:static}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl{grid-template-columns:minmax(0,1fr)}.btn{font-size:18px;padding:0 16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ================= 신호 모델 (교육용 근사) =================
+ 팬텀(뇌 신호 없음)에 TIS를 주면서 EEG를 기록한다고 가정해요. 팬텀에서 보이는 Δf 피크는 모두 아티팩트예요.
+ · 전극에 걸리는 반송파: 전류 1 mA당 30 mV(peak)
+ · 앰프 입력 = 반송파 × 입력 RC(1차, 8 kHz) × 입력 LPF(버터워스 n차)
+ · 앞단 비선형(2차 상호변조): A_Δf = k2 · 2·V_A·V_B / FS   (FS = ADC 입력 범위, 범위에 가까울수록 커짐)
+ · 자극기 누설: 두 전류원이 Δf 성분을 흘림 (절연·따로 생성이면 작고, 공통 접지·사전 변조면 큼), 자극기 출력 HPF(250 Hz)로 감쇠
+   → 진짜 저주파 전류라 EEG 쪽 LPF로는 안 줄어요
+ · 에일리어싱: 샘플링 500 Hz. 델타-시그마(ADS1299·24-bit)는 sinc³ 필터, 16-bit는 2차 250 Hz 안티에일리어싱
+ · 보이는 기준: 0.5 Hz 해상도 스펙트럼에서 잡음 바닥보다 6 dB 이상 높으면 '보인다'
+ 근거: von Conta 2022 (기록 장비 비선형), Schaeffer 2026·Bruno 2026 (자극기 HPF + EEG LPF), Missey 2026 (반송파 효과) */
+const RATE=500,FP=8000,VC=30;
+const NOISE_ADS={1:2.6,2:1.3,4:0.68,6:0.48,8:0.38,12:0.27,24:0.16};
+const AMPS={
+ ads:{n:'ADS1299',s:'24-bit, PGA',fs:G=>4500/G,k2:1e-5,noise:G=>NOISE_ADS[G],aa:'sinc'},
+ a24:{n:'24-bit 능동',s:'입력 ±400 mV',fs:()=>400,k2:2e-5,noise:()=>0.5,aa:'sinc'},
+ p16:{n:'16-bit 수동',s:'입력 ±3.3 mV',fs:()=>3.2768,k2:3e-3,noise:()=>0.5,aa:'rc2'}};
+const lp=(f,c,n)=>n?1/Math.sqrt(1+Math.pow(f/c,2*n)):1;
+const hp=(f,c,n)=>n?Math.pow(f/c,n)/Math.sqrt(1+Math.pow(f/c,2*n)):1;
+function aaGain(A,f){if(A.aa==='sinc'){const x=f/RATE;if(!x)return 1;const s=Math.abs(Math.sin(Math.PI*x)/(Math.PI*x));return Math.max(1e-9,s*s*s)}return lp(f,250,2)}
+const alias=f=>Math.abs(f-Math.round(f/RATE)*RATE);
+const leakK=c=>c.iso?(c.gen==='am'?5e-6:2e-7):(c.gen==='am'?3e-3:1e-3);
+function simulate(c,band){
+ const A=AMPS[c.amp],G=c.amp==='ads'?c.G:1,FS=A.fs(G),noise=A.noise(G),fB=c.fA+c.df;
+ const hin=f=>lp(f,FP,1)*lp(f,c.lpfC,c.lpfN);
+ const Vel=VC*c.I,VA=Vel*hin(c.fA),VB=Vel*hin(fB),use=(VA+VB)/FS,sat=use>0.95;
+ const fe=A.k2*2*VA*VB/FS*1000, st=Vel*leakK(c)*hp(c.df,250,c.hpfN)*hin(c.df)*1000;
+ const raw=[{f:c.df,a:fe,s:'fe'},{f:c.df,a:st,s:'stim'}];
+ [[c.fA,VA],[fB,VB]].forEach(([f,v])=>raw.push({f:alias(f),a:v*aaGain(A,f)*1000,s:'alias',from:f}));
+ const pk=[];raw.forEach(p=>{const m=pk.find(q=>Math.abs(q.f-p.f)<0.3);if(m){m.a+=p.a;m.s.push(p.s)}else pk.push({f:p.f,a:p.a,s:[p.s],from:p.from})});
+ const thr=0.1265*noise;
+ pk.forEach(p=>{p.db=20*Math.log10(Math.max(1e-12,p.a/Math.SQRT2)/(noise*0.0447));p.vis=p.a>thr&&p.f>0.4});
+ const al=raw.filter(p=>p.s==='alias'&&p.f>0.4).reduce((m,p)=>Math.max(m,p.a),0);
+ return{Vel,VA,use,sat,noise,FS,thr,pk,fe,st,al,bandGain:hin(band),vis:pk.filter(p=>p.vis),dfp:pk.find(p=>Math.abs(p.f-c.df)<0.3)};
+}
+
+/* ================= 미션 =================
+ 각 미션은 바꿀 수 있는 부품 조합 전체를 계산해서 별 3개가 가능한지 확인했어요. */
+const B={I:1,fA:2000,df:10,gen:'sep',iso:true,hpfN:0,lpfN:0,lpfC:1000,amp:'ads',G:24,notch:false};
+const MS=[
+{n:'포화된 화면',open:['G'],start:{...B,I:4},n2:1.3,n3:1.3,
+ d:'자극을 켜자 EEG가 꽉 찼어요. ADS1299의 PGA 게인만 바꿀 수 있어요.',
+ tip:'게인을 낮추면 ADC 입력 범위가 넓어져요. 하지만 너무 낮추면 잡음이 커져요. 가짜 피크가 사라지는 가장 높은 게인을 찾아보세요.',
+ learn:'전극에 걸리는 반송파는 수십 mV로, EEG(수십 µV)보다 천 배 이상 커요. 게인이 크면 ADC가 포화되고, 포화 직전에는 앰프의 비선형이 두 반송파를 섞어 Δf 가짜 피크를 만들어요. 게인을 낮추면 피크는 줄지만 잡음 바닥이 올라가는 교환 관계가 있어요.',ref:'von Conta 2022'},
+{n:'입력 필터',open:['G','lpf'],start:{...B,I:2},n2:0.3,n3:0.2,fMax:3000,
+ d:'이 자극기는 3 kHz까지만 나와서 반송파를 올릴 수 없어요. 앰프 앞에 저역통과 필터(LPF)를 달아 보세요.',
+ tip:'LPF가 반송파를 줄이면 게인을 높일 수 있어요. 단, 차단 주파수가 너무 낮으면 관심 대역(45 Hz 이하)까지 깎여요.',
+ learn:'앰프 앞의 수동 LPF는 반송파를 ADC에 들어가기 전에 줄여, 높은 게인(낮은 잡음)을 쓸 수 있게 해 줘요. 자극 중 EEG를 기록한 수면 TIS 연구는 EEG 입력 앞에 7차 100 Hz LPF를 두었어요.',ref:'Schaeffer 2026'},
+{n:'반송파 올리기',open:['G','fA'],start:{...B,I:2,lpfN:1,lpfC:1000},n2:0.3,n3:0.2,
+ d:'앰프 앞에 1차 RC 필터(1 kHz) 하나만 달려 있어요. 필터는 못 바꾸지만 반송파 주파수는 바꿀 수 있어요.',
+ tip:'같은 필터라도 반송파가 높을수록 더 많이 걸러져요.',
+ learn:'반송파가 높을수록 같은 필터에서 더 많이 줄어 아티팩트가 작아져요. 높은 반송파(9 kHz 이상)는 반송파 자체가 신경에 주는 효과도 줄여요. 해마 TIS 연구에서 1 kHz 반송파만 준 sham도 간질파를 줄였지만, 9 kHz sham은 효과가 없었어요.',ref:'Missey 2026'},
+{n:'자극기 누설',open:['G','lpf','hpf','iso'],start:{...B,I:2,fA:9000,iso:false,lpfN:2,lpfC:250,G:12},n2:0.3,n3:0.2,
+ d:'두 채널이 접지를 같이 쓰는 자극기예요. 입력 필터를 아무리 바꿔도 Δf 피크가 남아 있어요.',
+ tip:'EEG 쪽 필터로 안 줄어드는 피크는 자극기에서 나온 진짜 저주파 전류예요. 자극기 쪽을 고쳐 보세요.',
+ learn:'채널끼리 전류가 새면 자극기 단계에서 Δf 전류가 만들어져요. 이건 진짜 저주파 전류라 EEG 앞단 LPF로는 못 지워요. 채널마다 절연된 전류원을 쓰거나 자극기 출력에 고역통과 필터(HPF)를 둬서 막아요. 수면 연구는 자극기 출력에 4차 250 Hz HPF를 썼어요.',ref:'Schaeffer 2026 · Bruno 2026'},
+{n:'만드는 방식',open:['G','gen'],start:{...B,I:2,fA:9000,gen:'am',lpfN:2,lpfC:250,G:12},n2:0.3,n3:0.2,
+ d:'이 자극기는 한 기기 안에서 변조 파형을 미리 만들어 내보내요. 출력 필터는 달 수 없어요.',
+ tip:'두 사인파를 따로 만들면 머리 안에서 처음 섞여요.',
+ learn:'변조 파형을 자극기 안에서 미리 만들면 출력단의 비선형 때문에 Δf 성분이 생기기 쉬워요. 두 사인파를 따로 만들어 머리 안에서 처음 섞이게 하면 자극기 단계의 Δf가 거의 없어요. 자극 중 EEG가 필요하면 사전 변조 방식은 팬텀으로 먼저 확인해야 해요.',ref:'von Conta 2022'},
+{n:'16-bit의 한계',open:['G','lpf','amp'],start:{...B,I:1,amp:'p16',lpfN:1,lpfC:250},n2:0.5,n3:0.5,lpfMax:2,amps:['p16','a24'],
+ d:'오래된 16-bit 수동 앰프로 측정하고 있어요. 입력 필터는 2차까지만 있어요. 앰프를 바꿀 수 있어요.',
+ tip:'16-bit 앰프의 입력 범위(±3.3 mV)는 반송파(수십 mV)에 비해 너무 좁아요.',
+ learn:'입력 범위가 좁은 16-bit 수동 앰프는 작은 반송파에도 포화되거나 비선형이 커지고, 안티에일리어싱도 약해 반송파가 접혀 들어와요. 팬텀 실험에서 MEG와 16-bit 수동 EEG에는 Δf 아티팩트가 있었고, 동적 범위가 넓은 24-bit 능동 EEG에는 없었어요.',ref:'von Conta 2022'},
+{n:'감마 측정',open:['G','lpf','hpf','fA','notch'],start:{...B,I:2,df:40,fA:5000},n2:0.3,n3:0.2,
+ d:'40 Hz 감마 TIS예요. Δf가 관심 대역 한가운데에 있어요. 디지털 노치 필터도 쓸 수 있어요.',
+ tip:'Δf에 노치를 걸면 피크는 사라지지만, 자극이 실제로 만든 40 Hz 신경 반응도 같이 지워져요.',
+ learn:'Δf가 관심 대역 안에 있으면 측정 후 디지털 필터로는 아티팩트와 진짜 신경 반응을 구분할 수 없어요. 아티팩트는 측정 앞단(필터·게인·반송파)에서 막아야 해요. 실제 실험에서는 Δf=0 반송파 sham을 함께 두어 남은 아티팩트를 확인해요.',ref:'Missey 2026 · von Conta 2022'},
+{n:'수면 연구 재현',boss:true,open:['G','lpf','hpf','fA','iso','gen','amp','notch'],start:{...B,I:5,df:1,gen:'am',iso:false,amp:'p16'},n2:0.3,n3:0.2,
+ d:'5 mA, Δf 1 Hz 서파 자극 중 EEG를 기록해요. 가장 나쁜 장비 조합에서 시작해요. 모든 부품을 바꿀 수 있어요.',
+ tip:'원인을 하나씩: 앰프 → 입력 필터와 반송파 → 자극기(절연·생성 방식·HPF). 원인 분석 막대를 보세요.',
+ learn:'야간 NREM 수면 중 vmPFC TIS 연구는 15 kHz 반송파(Δf 1 Hz), 5 mA로 자극하면서 자극기 출력에 4차 250 Hz HPF, EEG 입력 앞에 7차 100 Hz LPF를 두어 256채널 EEG를 자극 중에 기록했어요. 이 게임에서 고친 부품들이 바로 그 구성이에요.',ref:'Schaeffer 2026'}];
+const BAND=45;
+const FA=[1000,2000,3000,5000,9000,15000,20000],GS=[1,2,4,6,8,12,24];
+
+let SV={stars:MS.map(()=>0)};
+try{const s=JSON.parse(localStorage.getItem('artifact_hunter_v2')||'null');if(s&&s.stars)SV.stars=MS.map((_,i)=>s.stars[i]||0)}catch(e){}
+const save=()=>{try{localStorage.setItem('artifact_hunter_v2',JSON.stringify(SV))}catch(e){}};
+
+/* ================= 도구 ================= */
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const stars=n=>[0,1,2].map(i=>i<n?'★':'<span class="e">★</span>').join('');
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z" fill="#FFD966" stroke="#C99A1E" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const STAR0=STAR.replace('#FFD966','#EADFD2').replace('#C99A1E','#D3C5B5');
+const NURO=(m='happy',s=48)=>`<svg width="${s}" height="${s}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#FF9EB1" stroke="#3D2F5C" stroke-width="2"/><circle cx="13" cy="16" r="2" fill="#3D2F5C"/><circle cx="23" cy="16" r="2" fill="#3D2F5C"/><circle cx="10" cy="21" r="2" fill="#FF7A95"/><circle cx="26" cy="21" r="2" fill="#FF7A95"/><path d="${m==='happy'?'M13 22 Q18 27 23 22':'M13 25 Q18 21 23 25'}" fill="none" stroke="#3D2F5C" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const HOMEIC='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="#FFD966" stroke="#3D2F5C" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const BACK='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#3D2F5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let AC=null;
+function tone(f,d,type='triangle',w=0,v=.1){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SND={tap:()=>tone(620,.06,'triangle',0,.06),ok:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',i*.09)),bad:()=>tone(220,.22,'sawtooth',0,.06),zap:()=>{tone(880,.08,'square',0,.04);tone(1320,.1,'triangle',.06,.05)}};
+function burst(x,y,n=36){const cols=['#FF8FA3','#FFD966','#7BD3A8','#7FB8FF','#C9B8FF'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='fx';const a=Math.random()*Math.PI*2,r=60+Math.random()*120;p.style.cssText=`left:${x}px;top:${y}px;background:${pick(cols)};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),850)}}
+const fmtV=uv=>uv<0.001?'< 0.001 µV':uv>=1000?(uv/1000).toFixed(uv>=1e4?0:1)+' mV':uv>=10?uv.toFixed(0)+' µV':uv>=1?uv.toFixed(1)+' µV':uv.toFixed(uv>=.1?2:3)+' µV';
+const fmtF=f=>f>=1000?(f/1000)+' kHz':f+' Hz';
+
+/* ================= 타이틀 ================= */
+function heroSVG(){
+ let d='M20,150';for(let x=20;x<=440;x+=4){const y=150-8*Math.abs(Math.sin(x*1.7))-6*Math.abs(Math.sin(x*.53));d+=` L${x},${y.toFixed(1)}`}
+ return `<svg class="hero" viewBox="0 0 460 210" aria-hidden="true"><rect x="6" y="10" width="448" height="170" rx="22" fill="#fff" stroke="#3D2F5C" stroke-width="3"/><path d="M20,160 L440,160" stroke="#E6D6C2" stroke-width="2"/><path d="${d}" fill="none" stroke="#7A4FD6" stroke-width="2.4" stroke-linejoin="round"/><path d="M178,150 L186,40 L194,150" fill="#F0507E" fill-opacity=".25" stroke="#F0507E" stroke-width="3" stroke-linejoin="round"/><text x="186" y="32" text-anchor="middle" font-family="Jua" font-size="18" fill="#D63F6C">Δf ?!</text><circle cx="186" cy="82" r="40" fill="none" stroke="#3D2F5C" stroke-width="5"/><path d="M215,111 L250,146" stroke="#3D2F5C" stroke-width="10" stroke-linecap="round"/><g transform="translate(300,60) scale(2.6)">${NURO('happy',36).replace(/<svg[^>]*>|<\/svg>/g,'')}</g><text x="230" y="204" text-anchor="middle" font-family="Jua" font-size="15" fill="#655782">팬텀 측정 스펙트럼 — 뇌가 없는데 피크가 있다?</text></svg>`;
+}
+function title(){
+ const tot=SV.stars.reduce((a,b)=>a+b,0);
+ app.innerHTML=`<div class="title"><div class="row" style="justify-content:flex-start"><a class="icon" href="./index.html" aria-label="게임 고르기로">${HOMEIC}홈</a></div>${heroSVG()}<h1>아티팩트 헌터</h1><p class="tag">자극 중 EEG에 숨은 Δf 가짜 피크를 잡아라!</p>
+<div class="row"><span class="chip">★ ${tot} / ${MS.length*3}</span></div>
+<div class="how">
+<div class="card"><svg viewBox="0 0 200 50" aria-hidden="true"><path d="${[...Array(200)].map((_,i)=>(i?'L':'M')+i+','+(25-20*Math.sin(i*1.2)).toFixed(1)).join('')}" fill="none" stroke="#F0507E" stroke-width="1"/><path d="${[...Array(200)].map((_,i)=>(i?'L':'M')+i+','+(25-2*Math.sin(i*.15)).toFixed(1)).join('')}" fill="none" stroke="#3D2F5C" stroke-width="2"/></svg><b>1. 반송파가 EEG로 들어와요</b><p>TIS 반송파는 수십 mV, EEG는 수십 µV. 천 배 큰 신호가 앰프에 같이 들어와요.</p></div>
+<div class="card"><svg viewBox="0 0 200 50" aria-hidden="true"><path d="M5,45 L195,45" stroke="#E6D6C2"/><path d="M40,45 L44,8 L48,45" fill="#F0507E" fill-opacity=".3" stroke="#F0507E" stroke-width="2"/><text x="44" y="7" font-family="Jua" font-size="9" text-anchor="middle" fill="#D63F6C"> </text><path d="M5,44 ${[...Array(48)].map((_,i)=>'L'+(5+i*4)+','+(44-Math.random()*4).toFixed(1)).join(' ')}" fill="none" stroke="#7A4FD6"/></svg><b>2. 비선형이 Δf를 만들어요</b><p>앰프가 조금만 비선형이어도 두 반송파가 섞여, 팬텀에서도 Δf 피크가 생겨요. 진짜 뇌 반응처럼 보이죠.</p></div>
+<div class="card"><svg viewBox="0 0 200 50" aria-hidden="true">${['자극기','머리','필터','앰프'].map((t,i)=>`<rect x="${4+i*50}" y="12" width="42" height="26" rx="8" fill="${['#FFE0E8','#FFF1E4','#E8F0FF','#EFE8FF'][i]}" stroke="#3D2F5C" stroke-width="1.5"/><text x="${25+i*50}" y="30" text-anchor="middle" font-family="Jua" font-size="11" fill="#3D2F5C">${t}</text>`).join('')}</svg><b>3. 부품을 바꿔 없애요</b><p>게인, 입력 필터, 반송파, 자극기 절연과 HPF. 각 피크의 원인을 찾아 알맞은 부품을 고쳐요.</p></div></div>
+<div class="row"><button class="btn p" data-a="list" style="min-width:220px">미션 고르기</button></div>
+<p class="note" style="margin-top:18px">팬텀(뇌 신호 없음) 측정을 가정한 교육용 근사 모델이에요. 반송파 크기, 비선형 계수, 잡음 값은 실제 장비마다 달라요.</p></div>`;
+}
+function list(){
+ const open=i=>i===0||SV.stars[i-1]>0;
+ app.innerHTML=`<div class="top"><button class="icon" data-a="title" aria-label="처음으로">${BACK}</button><h2>미션 고르기</h2><span class="chip">★ ${SV.stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}</span></div>
+<div class="ms">${MS.map((m,i)=>`<button class="mc ${m.boss?'boss':''}" data-m="${i}" ${open(i)?'':'disabled'}><span class="no">${m.boss?'보스':'미션 '+(i+1)}${open(i)?'':' · 잠김'}</span><b>${esc(m.n)}</b><span class="d">${esc(m.d)}</span><span class="st">${stars(SV.stars[i])}</span></button>`).join('')}</div>`;
+}
+
+/* ================= 플레이 ================= */
+let S=null,timer=0;
+function start(i){
+ const M=MS[i];
+ S={i,M,c:{...M.start},hint:false};
+ renderPlay();
+ clearInterval(timer);timer=setInterval(()=>{if(S&&$('#sp'))drawSpec()},260);
+}
+const OPT={
+ fA:{l:'반송파 fA',o:()=>FA.filter(f=>!S.M.fMax||f<=S.M.fMax).map(f=>[f,fmtF(f)])},
+ gen:{l:'파형 생성',o:()=>[['sep','두 사인파 따로'],['am','한 기기에서 미리 변조']]},
+ iso:{l:'채널 연결',o:()=>[[true,'채널 절연'],[false,'공통 접지']]},
+ hpfN:{g:'hpf',l:'출력 HPF',o:()=>[[0,'없음'],[1,'1차'],[2,'2차'],[4,'4차']]},
+ lpfN:{g:'lpf',l:'입력 LPF 차수',o:()=>[0,1,2,4,7].filter(n=>!S.M.lpfMax||n<=S.M.lpfMax).map(n=>[n,n?n+'차':'없음'])},
+ lpfC:{g:'lpf',l:'차단 주파수',o:()=>[100,250,500,1000].map(f=>[f,fmtF(f)])},
+ amp:{l:'앰프 종류',o:()=>(S.M.amps||['ads','a24','p16']).map(k=>[k,AMPS[k].n])},
+ G:{l:'PGA 게인',o:()=>GS.map(g=>[g,'×'+g])},
+ notch:{l:'Δf 노치 (디지털)',o:()=>[[false,'끔'],[true,'켬']]}};
+function seg(k){
+ const d=OPT[k],grp=d.g||k,lock=!S.M.open.includes(grp),cur=S.c[k];
+ let opts=d.o();
+ if(lock&&!opts.some(o=>o[0]===cur))opts=[[cur,k==='fA'?fmtF(cur):String(cur)]];
+ const dis=lock||(k==='lpfC'&&!S.c.lpfN)||(k==='G'&&S.c.amp!=='ads');
+ return `<div class="ctl"><span>${d.l}${lock?' <span class="lk">고정</span>':''}</span><div class="seg ${lock?'lock':''} ${k==='notch'?'trap':''}" role="group" aria-label="${d.l}">${opts.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${v===cur}" ${dis||(lock&&v!==cur)?'disabled':''}>${esc(t)}</button>`).join('')}</div></div>`;
+}
+function isLocked(k){return !S.M.open.includes(OPT[k].g||k)}
+function valText(k){const v=S.c[k],o=OPT[k].o().find(x=>x[0]===v);return o?o[1]:(k==='fA'?fmtF(v):String(v))}
+function controls(){
+ const G=[['자극기','#F0507E',['fA','gen','iso','hpfN']],['EEG 입력 필터','#3D8BEA',['lpfN','lpfC']],['앰프·ADC','#7A4FD6',['amp','G','notch']]];
+ const fixed=[];let h='';
+ G.forEach(([n,col,ks])=>{
+  const open=ks.filter(k=>!isLocked(k)&&!(k==='G'&&S.c.amp!=='ads'&&isLocked('amp')));
+  ks.filter(k=>isLocked(k)&&k!=='notch'&&!(k==='lpfC'&&!S.c.lpfN)&&!(k==='G'&&S.c.amp!=='ads')).forEach(k=>fixed.push(`${OPT[k].l} ${valText(k)}`));
+  if(open.length)h+=`<div class="grp"><h4><i style="background:${col}"></i>${n}</h4>${open.map(seg).join('')}</div>`;
+ });
+ return h+(fixed.length?`<div class="grp"><h4 style="font-size:15px;color:var(--sub)">이 미션에서 고정된 부품</h4><div class="fixed">${fixed.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:'');
+}
+function renderPlay(){
+ const M=S.M,c=S.c;
+ app.innerHTML=`<div class="top"><button class="icon" data-a="list" aria-label="미션 목록">${BACK}</button><h2>${M.boss?'보스: ':''}${esc(M.n)}</h2><button class="icon" data-a="reset">처음 상태로</button></div>
+<div class="card" style="margin-bottom:18px"><div class="mhead"><h3>${esc(M.d)}</h3><span class="st">${stars(SV.stars[S.i])}</span></div>
+<div class="cons"><span>전류 ${c.I} mA/채널</span><span>Δf ${c.df} Hz</span><span>관심 대역 ≤ ${BAND} Hz 보존</span>${M.n2===M.n3?`<span>★★★ 잡음 ≤ ${M.n3} µV</span>`:`<span>★★ 잡음 ≤ ${M.n2} µV</span><span>★★★ 잡음 ≤ ${M.n3} µV</span>`}<span class="r">근거 ${esc(M.ref)}</span></div></div>
+<div class="play"><div class="left">
+<section class="card"><div class="shead"><h3>신호 체인</h3><span class="note">팬텀(뇌 신호 없음) 측정</span></div><div class="chainh" id="ch" role="img" aria-label="자극기에서 스펙트럼까지 신호 체인"></div><p class="note" style="margin:8px 0 0">분홍 물결 = 반송파 크기 · 빨간 테두리 = 가짜 피크 원인</p></section>
+<section class="card"><div class="shead"><h3>EEG 스펙트럼</h3><span class="note" id="snote"></span></div><canvas class="spec" id="sp" aria-label="0~250 Hz EEG 스펙트럼"></canvas>
+<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>ADC 입력 사용률</span><b class="j" id="usev"></b></div><div class="gauge" aria-hidden="true"><i id="useb"></i><em></em></div></div></section>
+<div class="card"><div class="meters">
+<div class="meter" id="m1"><b id="v1"></b><span>ADC 사용률</span></div>
+<div class="meter" id="m2"><b id="v2"></b><span>Δf 피크</span></div>
+<div class="meter" id="m3"><b id="v3"></b><span>잡음 (µVrms)</span></div>
+<div class="meter" id="m4"><b id="v4"></b><span>${BAND} Hz 보존</span></div></div>
+<div class="why" id="why"></div>
+<p class="note" style="margin:8px 0 0">막대의 세로선이 '보이는 기준'(잡음 바닥 +6 dB)이에요. 선을 넘는 원인을 고쳐요.</p></div>
+</div>
+<div class="panel">
+<div class="card">${controls()}</div>
+<div class="nuro"><span id="face">${NURO()}</span><div class="bub" id="say">스펙트럼에서 빨간 피크를 찾아봐! 팬텀이니까 피크는 전부 가짜야.</div></div>
+<div class="row" style="justify-content:stretch"><button class="btn" data-a="hint" style="flex:1" title="힌트를 쓰면 이 미션은 최대 별 2개예요" ${S.hint?'disabled':''}>힌트</button><button class="btn p" data-a="submit" style="flex:2">측정 시작</button></div>
+<div class="tip" id="tip" hidden></div>
+</div></div>`;
+ update();
+}
+function chainHTML(r){
+ const c=S.c,bad=new Set();
+ if(r.st>r.thr)bad.add('stim');if(r.sat||r.fe>r.thr||r.al>r.thr)bad.add('amp');if(r.bandGain<.95)bad.add('lpf');
+ const box=(bg,t1,t2,k)=>`<div class="blk ${bad.has(k)?'bad':''}" style="background:${bg}"><b>${t1}</b><small>${t2}</small></div>`;
+ const wv=amp=>{const a=Math.max(1.5,Math.min(10,2.5+Math.log10(Math.max(amp,1e-3))*2.6));let d='M0,12';for(let x=0;x<=22;x+=1)d+=` L${x},${(12-a*Math.sin(x*1.3)).toFixed(1)}`;return `<span class="wv"><svg viewBox="0 0 22 24" aria-hidden="true"><path d="${d}" fill="none" stroke="#F0507E" stroke-width="1.6"/></svg></span>`};
+ const bad2=r.vis.length||r.sat;
+ return box('#FFE0E8','자극기',`${fmtF(c.fA)} · ${c.iso?'절연':'공통 접지'}${c.hpfN?' · HPF':''}`,'stim')+wv(r.Vel)
+ +box('#FFF1E4','전극',fmtV(r.Vel*1000),'head')+wv(r.Vel)
+ +box('#E8F0FF','입력 필터',c.lpfN?`${c.lpfN}차 ${fmtF(c.lpfC)}`:'RC만','lpf')+wv(r.VA)
+ +box('#EFE8FF','ADC 입력',`${fmtV(r.VA*1000)} · ${AMPS[c.amp].n}${c.amp==='ads'?' ×'+c.G:''}`,'amp')
+ +`<span class="wv"><svg viewBox="0 0 22 24" aria-hidden="true"><path d="M2,12 L20,12 M15,7 L20,12 L15,17" fill="none" stroke="#3D2F5C" stroke-width="2"/></svg></span><div class="blk" style="background:#FFFBF5;flex:0 0 64px"><svg viewBox="0 0 50 30" width="48" height="30" aria-hidden="true" style="margin:0 auto"><path d="M2,26 L14,25 L20,${bad2?4:24} L26,25 L48,25" fill="none" stroke="${bad2?'#E0405A':'#7A4FD6'}" stroke-width="2.4" stroke-linejoin="round"/></svg><small>${bad2?'가짜 피크':'깨끗'}</small></div>`;
+}
+const Y0=-50,Y1=55; // dB re 1 µV
+function drawSpec(){
+ const cv=$('#sp'),r=S.r,c=S.c,dpr=window.devicePixelRatio||1,cw=cv.clientWidth||600,ch=Math.max(230,Math.round(cw*0.46));
+ if(cv.width!==Math.round(cw*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px'}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const W=cw,H=ch;
+ const L=50,R=W-12,T=12,Bt=H-28,fx=f=>L+(R-L)*f/250,fy=db=>Bt-(Bt-T)*(Math.max(Y0,Math.min(Y1,db))-Y0)/(Y1-Y0);
+ g.clearRect(0,0,W,H);
+ g.font="13px 'Gowun Dodum'";g.fillStyle='#655782';g.strokeStyle='#EADCCB';g.lineWidth=1;
+ [[0.01,-40],[0.1,-20],[1,0],[10,20],[100,40]].forEach(([v,db])=>{const y=fy(db);g.beginPath();g.moveTo(L,y);g.lineTo(R,y);g.stroke();g.textAlign='right';g.fillText(v>=1?v+' µV':v+'',L-6,y+4)});
+ [0,50,100,150,200,250].forEach(f=>{g.textAlign='center';g.fillText(f+' Hz',fx(f),H-10)});
+ // 관심 대역
+ g.fillStyle='rgba(123,211,168,.13)';g.fillRect(fx(0),T,fx(BAND)-fx(0),Bt-T);g.fillStyle='#4FA97C';g.textAlign='left';g.fillText('관심 대역',fx(2),T+14);
+ const floor=r.noise*0.0447,fl=20*Math.log10(floor);
+ // 보이는 기준선
+ g.setLineDash([5,4]);g.strokeStyle='#C0B2D6';g.beginPath();g.moveTo(L,fy(fl+6));g.lineTo(R,fy(fl+6));g.stroke();g.setLineDash([]);
+ // 스펙트럼
+ const N=500,sat=r.sat;g.beginPath();g.strokeStyle='#7A4FD6';g.lineWidth=1.3;
+ const P=r.pk.filter(p=>!(c.notch&&Math.abs(p.f-c.df)<.3));
+ for(let k=1;k<N;k++){
+  const f=k*.5;let a=floor*Math.sqrt(-Math.log(Math.random()+1e-9))*0.9;
+  if(sat)a=a*40+floor*400*(1+Math.sin(f*.7))*Math.random()+(k%Math.max(1,Math.round(c.df*2))===0?floor*3000:0);
+  if(Math.abs(f-60)<.3)a+=0.05/Math.SQRT2; // 전원 잡음
+  P.forEach(p=>{if(Math.abs(f-p.f)<.3)a+=p.a/Math.SQRT2});
+  if(c.notch&&Math.abs(f-c.df)<2)a*=0.02;
+  const y=fy(20*Math.log10(a));k===1?g.moveTo(fx(f),y):g.lineTo(fx(f),y);
+ }
+ g.stroke();
+ // 표시
+ g.font="14px 'Jua'";
+ const lab=(f,txt,col,db)=>{const x=fx(f),y=fy(db);g.fillStyle=col;g.textAlign=x>R-80?'right':'left';g.fillText(txt,x+(x>R-80?-6:6),Math.max(T+30,y-6))};
+ if(!sat){
+  P.forEach(p=>{if(!p.vis)return;const db=20*Math.log10(p.a/Math.SQRT2);g.strokeStyle='#E0405A';g.lineWidth=2;g.beginPath();g.arc(fx(p.f),fy(db),8,0,7);g.stroke();lab(p.f,p.s.includes('alias')&&!p.s.includes('fe')?`에일리어싱 ${p.f.toFixed(0)} Hz`:`Δf ${p.f} Hz 가짜 피크`,'#E0405A',db)});
+  if(r.noise*0.0447*2<0.035)lab(60,'60 Hz 전원 잡음(무시)','#A897C4',20*Math.log10(0.05/Math.SQRT2));
+ }else{g.fillStyle='rgba(224,64,90,.12)';g.fillRect(L,T,R-L,Bt-T);g.font="24px 'Jua'";g.textAlign='center';const tw=g.measureText('포화! ADC 입력 초과').width;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect((L+R)/2-tw/2-14,(T+Bt)/2-26,tw+28,40,14);g.fill();g.fillStyle='#E0405A';g.fillText('포화! ADC 입력 초과',(L+R)/2,(T+Bt)/2+2)}
+ g.strokeStyle='#3D2F5C';g.lineWidth=1.5;g.beginPath();g.moveTo(fx(c.df),Bt);g.lineTo(fx(c.df),Bt+6);g.stroke();
+ if(c.notch){g.fillStyle='#E0405A';g.font="13px 'Gowun Dodum'";g.textAlign='center';g.fillText('노치',fx(c.df),Bt-4)}
+}
+function grade(r){
+ const M=S.M,c=S.c,why=[];
+ if(c.notch)why.push('notch');if(r.sat)why.push('sat');if(r.vis.length)why.push('vis');if(r.bandGain<.95)why.push('band');
+ let n=0;if(!why.length){n=1;if(r.noise<=M.n2+1e-9)n=2;if(r.noise<=M.n3+1e-9)n=3}
+ if(S.hint&&n>2)n=2;
+ return{n,why};
+}
+function srcRow(name,a,thr,col){
+ const v=a/thr,pct=Math.max(2,Math.min(100,60+20*Math.log10(Math.max(v,1e-3))));
+ return `<div class="src"><span>${name}</span><div class="bar"><i style="width:${pct}%;background:${v>1?'#F0607E':'#7BD3A8'}"></i><em></em></div><b style="color:${v>1?'#D63F6C':'#4FA97C'}">${fmtV(a)}</b></div>`;
+}
+function update(){
+ const c=S.c,M=S.M,r=simulate(c,BAND);S.r=r;
+ $('#ch').innerHTML=chainHTML(r);
+ const use=r.use*100;$('#usev').textContent=use>=999?'999%+':use.toFixed(use<10?1:0)+'%';
+ const ub=$('#useb');ub.style.width=Math.min(100,use)+'%';ub.style.background=r.sat?'#E0405A':use>60?'#FFAA66':'#7BD3A8';
+ $('#snote').textContent=`잡음 바닥 ${r.noise} µVrms · 샘플링 ${RATE} Hz`;
+ const set=(i,txt,ok)=>{$('#v'+i).textContent=txt;$('#m'+i).className='meter '+(ok?'ok':'no')};
+ set(1,r.sat?'포화':use.toFixed(use<10?1:0)+'%',!r.sat);
+ const dp=r.dfp,dvis=dp&&dp.vis;
+ set(2,c.notch?'노치됨':r.sat?'-':dvis?'+'+dp.db.toFixed(0)+' dB':'묻힘',!c.notch&&!r.sat&&!r.vis.length);
+ set(3,String(r.noise),r.noise<=M.n3);
+ set(4,(r.bandGain*100).toFixed(0)+'%',r.bandGain>=.95);
+ $('#why').innerHTML=`<div class="note" style="font-family:'Jua';font-size:15px;color:var(--ink)">가짜 피크 원인 분석</div>`+srcRow('앰프 비선형',r.fe,r.thr)+srcRow('자극기 누설',r.st,r.thr)+srcRow('에일리어싱',Math.max(r.al,1e-6),r.thr);
+ drawSpec();
+ // 뉴로 진단
+ const g=grade(r);let t,m='sad';
+ if(c.notch)t='노치는 반칙이야! 진짜 Δf 신경 반응까지 지워져.';
+ else if(r.sat)t=c.amp==='p16'?'16-bit 앰프 입력 범위가 너무 좁아! 반송파를 못 받아.':'ADC가 넘쳤어! 게인을 낮추거나 반송파를 앞에서 줄여 봐.';
+ else if(r.st>r.thr&&r.st>=r.fe)t='이 피크는 자극기에서 새어 나온 진짜 저주파 전류야. EEG 필터로는 못 지워!';
+ else if(r.fe>r.thr)t='앰프 비선형이 두 반송파를 섞고 있어. ADC에 들어가는 반송파를 줄이거나 입력 범위를 넓혀!';
+ else if(r.al>r.thr)t='반송파가 샘플링에 접혀 들어왔어(에일리어싱). 안티에일리어싱이 약해!';
+ else if(r.bandGain<.95)t=`입력 필터가 관심 대역까지 깎고 있어 (${BAND} Hz에서 ${(r.bandGain*100).toFixed(0)}%). 차단 주파수를 올려 봐.`;
+ else if(g.n<3){t=`가짜 피크는 사라졌어! 잡음 ${r.noise} µV인데, ${r.noise>M.n2?M.n2:M.n3} µV 이하면 별을 더 받아. 게인을 올려 볼까?`;m='happy'}
+ else{t='완벽해! 측정 시작을 눌러 봐!';m='happy'}
+ $('#say').textContent=t;$('#face').innerHTML=NURO(m);
+}
+function submit(){
+ const r=S.r,g=grade(r);
+ if(!g.n){SND.bad();const msg={notch:'Δf 노치를 켜면 측정하려던 신경 반응도 사라져요.',sat:'ADC가 포화됐어요.',vis:'스펙트럼에 가짜 피크가 보여요.',band:`입력 필터가 ${BAND} Hz 관심 대역을 깎아요.`};const t=$('#tip');t.hidden=false;t.innerHTML=`<b class="j">아직이에요</b><br>${g.why.map(w=>esc(msg[w])).join('<br>')}<br><span class="note">힌트: ${esc(S.M.tip)}</span>`;return}
+ SND.ok();SV.stars[S.i]=Math.max(SV.stars[S.i],g.n);save();
+ const nextOpen=S.i+1<MS.length;
+ const o=document.createElement('div');o.className='over';
+ o.innerHTML=`<div class="modal" role="dialog" aria-label="미션 결과"><h2>${g.n===3?'완벽한 측정!':'가짜 피크 제거!'}</h2><div class="bigst">${[0,1,2].map(k=>(k<g.n?STAR:STAR0).replace('<svg ',`<svg style="animation-delay:${.15+k*.25}s" `)).join('')}</div>
+<p style="margin:0">잡음 <b>${r.noise} µVrms</b> · ADC 사용률 <b>${(r.use*100).toFixed(1)}%</b>${g.n<3?`<br><span class="note">${S.hint&&r.noise<=S.M.n3?'힌트를 써서 별 2개까지예요.':`잡음을 ${g.n<2?S.M.n2:S.M.n3} µV 이하로 낮추면 별이 하나 더!`}</span>`:''}</p>
+<div class="learn"><b>배운 점</b><br>${esc(S.M.learn)}<br><span class="note">근거: ${esc(S.M.ref)}</span></div>
+<div class="row" style="margin-top:18px"><button class="btn" data-a="stay">계속 다듬기</button>${nextOpen?`<button class="btn p" data-a="next">다음 미션</button>`:''}<button class="btn" data-a="list">미션 목록</button></div></div>`;
+ document.body.appendChild(o);burst(innerWidth/2,innerHeight/3);
+ o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;o.remove();if(b.dataset.a==='next')start(S.i+1);else if(b.dataset.a==='list')toList()});
+}
+function toList(){clearInterval(timer);S=null;list()}
+
+/* ================= 이벤트 ================= */
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m!=null){SND.tap();start(+b.dataset.m);return}
+ if(b.dataset.k&&S){
+  const k=b.dataset.k,raw=b.dataset.v,v=raw==='true'?true:raw==='false'?false:isNaN(+raw)?raw:+raw;
+  S.c[k]=v;if(k==='lpfN'&&v&&!S.c.lpfC)S.c.lpfC=1000;
+  const was=S.r&&(S.r.vis.length||S.r.sat);
+  renderPlay();
+  if(was&&!(S.r.vis.length||S.r.sat)&&!S.c.notch)SND.zap();else SND.tap();
+  return;
+ }
+ const a=b.dataset.a;
+ if(a==='title'){title()}else if(a==='list'){SND.tap();toList()}
+ else if(a==='reset'){S.c={...S.M.start};renderPlay()}
+ else if(a==='hint'){S.hint=true;b.disabled=true;const t=$('#tip');t.hidden=false;t.innerHTML=`<b class="j">힌트</b> (이번 미션은 최대 ★★)<br>${esc(S.M.tip)}`}
+ else if(a==='submit')submit();
+});
+title();
+}
+</script>
+<script src="pwa_v2.js"></script>
+</body>
+</html>
