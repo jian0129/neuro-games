@@ -2,7 +2,7 @@
   "id": "./",
   "name": "뉴로의 뇌 게임",
   "short_name": "뇌 게임",
-  "description": "뇌 지도 탐험(뇌 부위·EEG 전극 퀴즈), TIS 타겟 챌린지(시간 간섭 자극 퍼즐), 아티팩트 헌터(자극 중 EEG 아티팩트 퍼즐)",
+  "description": "뇌 지도 탐험(뇌 부위·EEG 전극 퀴즈), TIS 타겟 챌린지(시간 간섭 자극 퍼즐), 아티팩트 헌터(자극 중 EEG 아티팩트 퍼즐), 이 논문 믿을 수 있나?(논문 심사 게임)",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -20,6 +20,7 @@
   "shortcuts": [
     { "name": "뇌 지도 탐험", "short_name": "뇌 지도", "url": "./brain_map_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] },
     { "name": "TIS 타겟 챌린지", "short_name": "TIS", "url": "./tis_challenge_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] },
-    { "name": "아티팩트 헌터", "short_name": "아티팩트", "url": "./artifact_hunter_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] }
+    { "name": "아티팩트 헌터", "short_name": "아티팩트", "url": "./artifact_hunter_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] },
+    { "name": "이 논문 믿을 수 있나?", "short_name": "논문 심사", "url": "./paper_judge_v2.html", "icons": [{ "src": "assets/icons/icon-192_v2.png", "sizes": "192x192" }] }
   ]
 }

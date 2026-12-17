@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이 논문 믿을 수 있나?</title>
+<meta name="theme-color" content="#FFF4E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뉴로 게임">
+<link rel="manifest" href="manifest_v2.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192_v2.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon_v2.png">
+<link rel="stylesheet" href="assets/fonts/fonts_v2.css">
+<style>
+/* VOICE: 귀여운 심사 게임, 비판은 진짜 문헌 근거로
+   IDEA: 편집장 뉴로가 맡긴 가상 논문을 빨간 펜으로 심사한다
+   COLOUR/TYPE: 시리즈 공통 크림·핑크·보라 / Jua + Gowun Dodum
+   LAYOUT: 왼쪽 논문 원고, 오른쪽 심사 의견서, 좁으면 위아래 */
+:root{color-scheme:light;--bg:#FFF4E6;--ink:#3D2F5C;--sub:#655782;--card:#fff;--sh:#F0DCC4;--pu:#7A4FD6;--pu2:#5B35B0;--pk:#D63F6C;--rd:#E0405A;--gn:#7BD3A8;--gn2:#4FA97C;--ye:#FFD966}
+*{box-sizing:border-box;min-width:0}
+body{-webkit-tap-highlight-color:transparent;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Gowun Dodum',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.j{font-family:'Jua',sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,.ph:focus-visible{outline:3px solid var(--pu);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+.card{background:var(--card);border-radius:26px;box-shadow:0 6px 0 var(--sh);padding:16px 18px}
+.btn{border:0;border-radius:18px;min-height:52px;padding:0 22px;font-family:'Jua';font-size:20px;background:var(--card);box-shadow:0 5px 0 var(--sh);transition:transform .08s}
+.btn.p{background:var(--pu);color:#fff;box-shadow:0 5px 0 var(--pu2)}
+.btn.r{background:var(--pk);color:#fff;box-shadow:0 5px 0 #A92A52}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+.btn:disabled{opacity:.45;transform:none;cursor:default}
+.icon{min-width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:0 4px 0 var(--sh);display:inline-grid;place-items:center;padding:0 12px;font-family:'Jua';font-size:16px;color:var(--ink);text-decoration:none;grid-auto-flow:column;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.top h2{font-size:clamp(22px,3.2vw,30px)}
+.chip{background:var(--card);border-radius:999px;padding:7px 15px;font-family:'Jua';font-size:16px;box-shadow:0 4px 0 var(--sh);white-space:nowrap}
+.note{font-size:13.5px;color:var(--sub)}
+.st{color:#E5BC3A;letter-spacing:2px;font-size:17px}.st .e{color:#DCCFC0}
+/* 타이틀 */
+.title{text-align:center;padding-top:clamp(6px,2vh,20px)}
+.title h1{font-size:clamp(40px,7.5vw,72px);line-height:1.08;text-shadow:0 5px 0 #F7C9D4}
+.title .tag{color:var(--sub);font-size:clamp(16px,2vw,19px);margin:12px 0 18px}
+.hero{width:min(460px,92%);height:auto;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;text-align:left;margin:22px 0}
+.how .card b{font-family:'Jua';font-weight:400;font-size:19px;display:block;margin-bottom:4px}
+.how .card p{margin:0;font-size:15px}
+.how .card .ex{background:#FFF8EE;border-radius:12px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mc{border:0;text-align:left;border-radius:24px;background:var(--card);box-shadow:0 6px 0 var(--sh);padding:16px 18px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.mc .no{font-family:'Jua';font-size:15px;color:var(--pu)}
+.mc b{font-family:'Jua';font-weight:400;font-size:21px}
+.mc span.d{font-size:14px;color:var(--sub);flex:1}
+.mc:disabled{opacity:.5;cursor:default}
+.mc.boss{background:#2E2445;color:#fff;box-shadow:0 6px 0 #16102A}.mc.boss span.d{color:#CFC4EA}.mc.boss .no{color:#FFD966}
+/* 도감 */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.dc{background:var(--card);border-radius:22px;box-shadow:0 6px 0 var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.dc b{font-family:'Jua';font-weight:400;font-size:20px;display:flex;align-items:center;gap:8px}
+.dc p{margin:0;font-size:14.5px}
+.dc.lock{background:#F6EDE2;box-shadow:none;color:#A898BD}
+.ic{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;font-family:'Jua';font-size:17px;color:#fff;flex:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.paper{background:#fff;border-radius:22px;box-shadow:0 6px 0 var(--sh);padding:clamp(18px,3vw,30px);position:relative}
+.paper .jr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sub);border-bottom:2px solid #F0E2D0;padding-bottom:8px;margin-bottom:12px}
+.paper .fake{background:#FFE4EA;color:var(--pk);border-radius:999px;padding:1px 10px;font-family:'Jua'}
+.paper h3{font-size:clamp(22px,2.8vw,28px);line-height:1.3}
+.paper .au{font-size:14px;color:var(--sub);margin:6px 0 4px}
+.paper h4{font-family:'Jua';font-weight:400;font-size:18px;margin:16px 0 4px;color:var(--pu2)}
+.paper p{margin:0;font-size:16.5px;line-height:1.9}
+.ph{border-radius:6px;padding:1px 2px;cursor:pointer;transition:background .12s;text-decoration:underline dotted #CDBFDD;text-underline-offset:4px}
+.ph:hover{background:#F4EEFF}
+.ph.ok{text-decoration:none;color:#8C80A3;cursor:default;background:none}
+.ph.hit{background:#FFE0E8;text-decoration:none;cursor:default;box-shadow:inset 0 -3px 0 var(--rd)}
+.ph.hit sup{font-family:'Jua';font-size:12px;color:#fff;background:var(--rd);border-radius:999px;padding:0 7px;margin-left:3px;white-space:nowrap}
+.ph.miss{background:#FFF3C4;box-shadow:inset 0 -3px 0 #E5BC3A;text-decoration:none}
+.ph.glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{background:#FFF0A8}}
+.panel{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cnt{background:#FFFBF5;border-radius:16px;padding:8px;text-align:center}
+.cnt b{font-family:'Jua';font-weight:400;font-size:24px;display:block;line-height:1.2}
+.cnt span{font-size:12.5px;color:var(--sub)}
+.cnt.bad{background:#FFF0F0}
+.rv h3{font-size:20px;margin-bottom:6px}
+.rvl{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding-right:2px}
+.rvi{background:#FFF8EE;border-radius:14px;padding:8px 12px;font-size:14.5px;animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.rvi b{font-family:'Jua';font-weight:400;font-size:16px;color:var(--rd)}
+.rvi q{display:block;color:var(--sub);font-size:13.5px;quotes:'“' '”';margin:2px 0}
+.empty{color:var(--sub);font-size:14.5px;background:#FFFBF5;border-radius:14px;padding:12px}
+.nuro{display:flex;align-items:flex-end;gap:8px}
+.bub{background:var(--ink);color:#fff;border-radius:16px 16px 16px 4px;padding:8px 13px;font-size:15px}
+.timer{display:flex;align-items:center;gap:12px;background:#2E2445;color:#fff;border-radius:20px;padding:10px 16px}
+.timer b{font-family:'Jua';font-weight:400;font-size:22px}
+.hearts{letter-spacing:3px;color:#FF8FA3;font-size:20px}
+.over{position:fixed;inset:0;background:rgba(61,47,92,.38);display:grid;place-items:center;z-index:30;padding:16px}
+.sheet{background:var(--card);border-radius:26px;padding:20px;max-width:520px;width:100%;animation:up .2s ease-out}
+.sheet q{display:block;background:#F4EEFF;border-radius:14px;padding:10px 14px;margin:8px 0 12px;font-size:15.5px;quotes:'“' '”'}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:2px solid #EADCCB;background:#FFFBF5;border-radius:16px;padding:10px 12px;text-align:left;min-height:56px;display:flex;align-items:center;gap:10px;font-family:'Jua';font-size:17px}
+.opt:hover{border-color:var(--pu)}
+.modal{background:var(--card);border-radius:28px;padding:24px;max-width:640px;width:100%;text-align:center;animation:up .25s ease-out;max-height:92vh;overflow:auto}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+.modal h2{font-size:34px}
+.res{text-align:left;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.res div{border-radius:14px;padding:8px 12px;font-size:14.5px}
+.res .y{background:#E3F6EC}.res .n{background:#FFF3C4}
+.res b{font-family:'Jua';font-weight:400;font-size:16px}
+.bigst{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.bigst svg{width:68px;height:68px;opacity:0;animation:stin .5s forwards}
+@keyframes stin{from{transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:12px 18px;max-width:min(560px,92vw);z-index:40;font-size:15px;box-shadow:0 8px 24px rgba(61,47,92,.3);animation:up .2s ease-out}
+.toast b{font-family:'Jua';font-weight:400;color:#FFD966}
+.fx{position:fixed;pointer-events:none;z-index:50;width:10px;height:10px;border-radius:3px;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}.panel{position:static}.how{grid-template-columns:minmax(0,1fr)}.rvl{max-height:none}}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}.btn{font-size:18px;padding:0 16px}}
+</style>
+<script>
+{
+/* ================= 결함 12종 =================
+ 설명의 근거는 실제 논문(TIS·EEG 문헌 리뷰, 2026-12). 게임 속 논문은 모두 연습용 가상 논문이에요. */
+const F={
+ sham:{n:'반송파 대조 없음',c:'#7A4FD6',d:'Δf=0(반송파만 주는) 대조가 없으면, 효과가 느린 포락선 때문인지 kHz 반송파 자체 때문인지 가를 수 없어요. 해마 TIS 연구에서 1 kHz 반송파만 준 sham도 간질파를 줄였어요.',ref:'Missey 2026'},
+ lowc:{n:'낮은 반송파',c:'#9B6BE8',d:'1~2 kHz 반송파는 그 자체로 뉴런을 반복 발화시키거나 흥분 차단을 일으킬 수 있어요. 낮은 반송파의 양성 결과는 Δf 효과로 단정하기 어려워요.',ref:'Semenov 2025 · Missey 2026'},
+ ctrl:{n:'대조군 없음',c:'#D63F6C',d:'한 집단의 전후 비교만으로는 자연 회복, 시간 흐름, 기대 효과, 반복 측정 효과를 배제할 수 없어요.',ref:'Hu 2026'},
+ n:{n:'표본이 작음',c:'#F0507E',d:'인체 TIS 연구는 대부분 n≤30이에요. 표본이 작으면 효과 추정이 불안정하고 우연한 양성 결과가 나오기 쉬워요.',ref:'Demchenko 2025 · 문헌 리뷰'},
+ art:{n:'아티팩트 미확인',c:'#3D8BEA',d:'자극 중 EEG의 Δf 성분은 기록 장비의 비선형성만으로도 생겨요. 팬텀 측정과 필터 구성으로 아티팩트가 없음을 먼저 보여야 해요.',ref:'von Conta 2022'},
+ over:{n:'결론 과장',c:'#E0405A',d:'탐색적·중간 결과나 대리 지표 하나를 임상 효과, 치료법, 일반 법칙으로 키워 말하는 경우예요. 음성 결과 하나로 "효과 없음"을 일반화하는 것도 포함돼요.',ref:'Iszak 2023 · Iimuro 2026'},
+ carry:{n:'이월 효과',c:'#FF8A3D',d:'교차 설계에서 두 세션 간격이 짧으면 앞 세션의 효과가 다음 세션까지 남아 비교가 오염돼요.',ref:'Ryan 2026'},
+ blind:{n:'맹검 실패',c:'#E5A21A',d:'참가자나 평가자가 어떤 조건인지 알 수 있으면 기대 효과와 평가 편향이 결과에 섞여요. 맹검 성공 여부를 설문으로 확인해야 해요.',ref:'Vassiliadis 2024'},
+ multi:{n:'다중 비교',c:'#4FA97C',d:'여러 채널·대역·지표를 검정하고 보정하지 않으면, 효과가 없어도 우연히 p<0.05가 나와요. 지표 20개면 하나쯤은 우연히 유의해요.',ref:'통계 기본'},
+ animal:{n:'동물→인체 외삽',c:'#2FA3A3',d:'생쥐 실험의 전계는 수십~수백 V/m로, 인체 두피 자극으로 얻는 1 V/m 미만보다 훨씬 커요. 인체에서 같은 발화를 얻으려면 두피에 약 167 mA가 필요하다는 계산도 있어요.',ref:'Rampersad 2019 · Esmaeilpour 2021'},
+ unit:{n:'강도 단위 불명확',c:'#8C80A3',d:'TIS 강도는 peak-to-peak, zero-to-peak, peak-to-baseline 표기가 섞여 있어요. 기준을 안 밝히면 같은 "4 mA"가 두 배까지 다를 수 있어요.',ref:'문헌 리뷰 · Cassarà 2025'},
+ anat:{n:'개인차·표적 밖 무시',c:'#5B35B0',d:'같은 몽타주라도 사람마다 표적 전계가 크게 달라요(0.1 V/m 초과 부피 10% 미만~80% 이상). 표적 밖 전계가 클수록 효과와 전계의 관계도 흐려져요.',ref:'von Conta 2021 · Iimuro 2026'}};
+const FK=Object.keys(F);
+
+/* ================= 가상 논문 =================
+ 문장 조각: 문자열 = 문제없는 문장, {t, f, w} = 결함(f 종류, w 이 문장이 왜 문제인지), {t, g} = 좋은 설계(누르면 이유 설명) */
+const CASES=[
+{n:'알파파를 키우는 TIS',d:'첫 심사. 짧은 논문이에요. 결함 4개를 찾아보세요.',title:'경두개 시간 간섭 자극은 건강한 성인의 알파 진동을 강화한다',au:'가상 연구소 · 연습용',
+ sec:[['배경',['TIS는 두피 전극으로 뇌 깊은 곳을 자극할 수 있는 비침습 기법이다. ','본 연구는 TIS가 알파 진동을 강화하는지 확인했다.']],
+ ['방법',[{t:'건강한 대학생 12명이 참여했다.',f:'n',w:'12명으로는 작은 효과를 안정적으로 추정하기 어려워요. 우연한 p=0.04가 나오기 쉬운 크기예요.'},' ',{t:'2.00 kHz와 2.01 kHz(Δf 10 Hz)로 20분 자극했다.',f:'lowc',w:'2 kHz 반송파는 단독으로도 뉴런에 작용할 수 있어, 알파 변화가 10 Hz 포락선 때문인지 알 수 없어요.'},' ',{t:'모든 참가자가 같은 자극을 받았고 sham 조건은 없었다.',f:'ctrl',w:'비교 조건이 없으면 20분 동안 눈을 감고 쉰 것만으로 알파가 늘어난 효과(졸림, 시간 경과)와 구분할 수 없어요.'},' ','자극 전후 5분씩 눈 감은 안정 상태 EEG를 기록했다.']],
+ ['결과',['자극 후 후두엽 알파 power가 12% 증가했다(p = 0.04).']],
+ ['결론',[{t:'따라서 TIS는 알파 진동을 강화하며 집중력 향상 기기로 쓸 수 있다.',f:'over',w:'알파 power 증가 하나에서 "집중력 향상"이라는 행동 효과까지 건너뛰었어요. 집중력은 측정하지도 않았어요.'}]]]},
+{n:'자극 중 감마가 세 배',d:'자극 중 EEG를 측정한 논문이에요. 피크가 진짜일까요?',title:'40 Hz 시간 간섭 자극은 피질 감마 진동을 직접 유도한다',au:'가상 신경공학 연구소 · 연습용',
+ sec:[['방법',['건강인 20명에게 Δf 40 Hz TIS를 주면서 EEG를 동시에 기록했다. ',{t:'반송파는 9 kHz였다.',g:'9 kHz 이상 반송파는 반송파 자체의 신경 효과와 기록 아티팩트를 함께 줄여요. 좋은 선택이에요.'},' ',{t:'기록에는 16-bit 수동 EEG 앰프를 썼고, 입력 필터는 따로 두지 않았다.',f:'art',w:'입력 범위가 좁은 16-bit 수동 앰프는 반송파를 받을 때 비선형이 커져 Δf 가짜 피크를 만들어요. 팬텀 실험에서 실제로 그랬어요.'},' ',{t:'대조 조건으로 Δf=0 반송파 자극을 두었다.',g:'반송파만 주는 대조는 반송파 효과를 가르는 데 꼭 필요해요. 좋은 설계예요.'}]],
+ ['결과',['자극 중 40 Hz power가 기저의 3배로 늘었다. ','Δf=0 조건에서는 40 Hz 피크가 없었다. ',{t:'이로써 40 Hz 피크가 기록 아티팩트가 아님을 확인했다.',f:'art',w:'Δf=0이면 앰프 비선형이 만드는 가짜 피크도 0 Hz에 생겨요. 40 Hz 아티팩트가 없다는 걸 보이려면 같은 40 Hz 조건으로 팬텀을 측정해야 해요.'},' ',{t:'40 Hz 피크는 전류를 올릴수록 포화 없이 계속 커졌다.',f:'art',w:'신경 반응은 보통 어느 강도에서 포화되지만, 비선형 아티팩트는 전류를 올릴수록 계속 커져요. 오히려 아티팩트 쪽 증거예요.'}]],
+ ['결론',[{t:'TIS는 감마 진동을 직접 유도하므로 알츠하이머 감마 치료에 바로 적용할 수 있다.',f:'over',w:'아티팩트 가능성을 배제하지 못한 건강인 결과를 환자 치료로 바로 넘겼어요.'}]]]},
+{n:'기억력 교차 시험',d:'무작위 교차 설계예요. 설계 곳곳을 의심해 보세요.',title:'해마 표적 TIS의 기억 향상 효과: 무작위 교차 연구',au:'가상 인지과학 연구소 · 연습용',
+ sec:[['방법',[{t:'건강인 24명이 활성 TIS와 sham을 무작위 순서로 받았다.',g:'조건 순서를 무작위로 정하면 순서 효과가 한쪽에 몰리지 않아요. 좋은 설계예요.'},' ',{t:'두 방문 사이 간격은 2일이었다.',f:'carry',w:'TIS 효과는 하루 이상 남을 수 있어요. 간격이 2일이면 첫 세션 효과가 둘째 세션에 섞일 수 있어요.'},' ',{t:'sham은 처음 30초만 전류를 올렸다가 껐다.',f:'sham',w:'30초 sham은 따끔함은 흉내 내지만 20분 동안의 kHz 반송파 노출은 대조하지 못해요. 포락선 효과만 보려면 Δf=0 반송파 sham이 필요해요.'},' ','자극은 2 mA(peak-to-peak), 9 kHz 반송파로 20분 주었다. ',{t:'사후 설문에서 참가자의 83%가 활성 조건을 맞혔다.',f:'blind',w:'대부분이 조건을 알아챘다면 맹검이 깨진 거예요. 기대 효과가 기억 점수에 섞일 수 있어요.'}]],
+ ['결과',[{t:'기억 과제 지표 18개 중 단어 재인 반응 시간 하나만 유의했다(p = 0.03, 다중 비교 보정 없음).',f:'multi',w:'지표 18개를 검정하면 효과가 없어도 하나쯤은 p<0.05가 나올 확률이 60%가 넘어요.'}]],
+ ['결론',[{t:'TIS는 기억력을 향상시킨다.',f:'over',w:'보정하지 않은 반응 시간 하나로 "기억력 향상"이라고 일반화했어요.'}]]]},
+{n:'생쥐에서 사람으로',d:'동물 실험을 인체로 옮긴 논문이에요.',title:'시간 간섭 자극으로 인간 해마 뉴런을 직접 발화시킬 수 있다',au:'가상 기초의학 연구소 · 연습용',
+ sec:[['배경',['마취한 생쥐에서 2.00/2.01 kHz TIS는 해마 뉴런을 10 Hz로 발화시켰다. ',{t:'2 kHz 단독 자극은 발화를 일으키지 않았다.',g:'반송파 단독 대조로 포락선의 역할을 보였어요. 원래 개념 연구(Grossman 2017)의 핵심 대조예요.'}]],
+ ['방법',[{t:'생쥐 결과를 머리 크기 비율로 환산해, 사람에게 2 mA를 주면 같은 발화가 일어난다고 가정했다.',f:'animal',w:'생쥐 실험의 전계는 사람 두피 자극보다 수백 배 커요. 머리 크기 비율 환산으로는 이 차이를 설명할 수 없어요.'},' ',{t:'강도는 "2 mA"로만 적었다.',f:'unit',w:'peak-to-peak인지 zero-to-peak인지에 따라 실제 전류가 두 배 달라져요.'},' ','전계는 3층 구형 두부 모델로 계산했다.']],
+ ['결과',['모델상 해마 포락선은 0.2 V/m였다.']],
+ ['결론',[{t:'따라서 TIS는 사람의 해마 뉴런을 직접 발화시켜 알츠하이머 치료에 쓸 수 있다.',f:'over',w:'0.2 V/m는 발화 역치에 한참 못 미쳐요. 인체 측정 없이 치료까지 주장했어요. 깨어 있는 원숭이에서도 발화율은 안 바뀌고 spike timing만 바뀌었어요(Vieira 2024).'}]]]},
+{n:'의식장애 10일',d:'환자 대상 임상 연구예요. 결과가 정말 자극 덕분일까요?',title:'시상 TIS 10회 적용 후 지속성 의식장애 환자의 의식 회복',au:'가상 재활의학 연구소 · 연습용',
+ sec:[['방법',[{t:'지속성 의식장애 환자 9명이',f:'n',w:'9명은 병인이 섞인 환자 집단에서 효과를 판단하기에 너무 작아요.'},' ',{t:'모두 TIS를 받았고 비교군은 없었다.',f:'ctrl',w:'모두 자극을 받으면 자연 회복과 자극 효과를 가를 방법이 없어요.'},' ','자극은 10일 동안 매일 60분 주었다. ',{t:'자극 강도는 "4 mA"로 보고했다.',f:'unit',w:'파형 기준이 없어 재현할 수 없어요. 안전성 비교도 어려워요.'},' ',{t:'연구는 임상시험 등록 후 진행했다.',g:'사전 등록은 결과를 보고 지표를 바꾸는 일을 막아 줘요. 좋은 관행이에요.'}]],
+ ['결과',['10일 뒤 CRS-R 점수가 평균 2.4점 올랐고 3명은 진단 단계가 올라갔다. ',{t:'환자 대부분은 발병 후 1~3개월 된 상태였다.',f:'ctrl',w:'발병 초기 몇 달은 자연 회복이 가장 활발한 시기예요. 대조군 없이 이 시기를 보면 회복을 자극 효과로 착각하기 쉬워요.'}]],
+ ['결론',[{t:'TIS는 의식장애의 효과적인 치료법이다.',f:'over',w:'대조군 없는 9명 탐색 연구로 "효과적인 치료법"이라고 결론 내렸어요. 원 연구들은 탐색적 결과라고 밝혀요.'}]]]},
+{n:'몽타주 하나로 모두에게',d:'음성 결과 논문이에요. 효과가 없다는 결론은 믿을 만할까요?',title:'1차 체성감각피질 TIS는 알파 진동을 바꾸지 못한다',au:'가상 뇌영상 연구소 · 연습용',
+ sec:[['방법',[{t:'사전 검정력 분석으로 48명을 모집했다.',g:'필요한 표본 수를 미리 계산했어요. 음성 결과를 해석할 때 특히 중요해요.'},' ',{t:'참가자 MRI 없이 표준 두부 모델 하나로 정한 몽타주를 모두에게 썼다.',f:'anat',w:'같은 몽타주라도 사람마다 표적 전계가 크게 달라요. 누군가는 표적에 거의 자극이 안 갔을 수 있어요.'},' ',{t:'sham은 2010/2010 Hz로 반송파는 그대로 두고 Δf만 0으로 했다.',g:'반송파는 같고 포락선만 없는 능동 sham이에요. 좋은 대조예요.'},' ','자극 전후 안정 상태 MEG를 기록했다.']],
+ ['결과',['S1 알파 power는 sham과 차이가 없었다(p = 0.18). ',{t:'표적 밖 전계는 계산하지 않았다.',f:'anat',w:'표적 밖 전계가 클수록 전계와 효과의 관계가 흐려진다는 보고가 있어요(Iimuro 2026). 음성 결과의 이유를 찾을 단서를 버렸어요.'}]],
+ ['결론',[{t:'따라서 TIS는 피질 진동에 효과가 없다.',f:'over',w:'안정 상태 알파 하나의 음성 결과를 TIS 전체로 일반화했어요. 과제·수면·병적 진동 조건에서는 양성 결과가 있어요.'}]]]},
+{n:'잘 만든 연구도 있다',d:'설계가 꼼꼼한 논문이에요. 좋은 점을 결함으로 찍지 않도록 조심하세요. 결함은 2개뿐!',title:'수면 중 전전두 TIS는 서파 활동을 높인다: 중간 분석',au:'가상 수면 연구소 · 연습용',
+ sec:[['방법',[{t:'자극기 출력에 4차 250 Hz 고역통과 필터, EEG 입력에 7차 100 Hz 저역통과 필터를 두었다.',g:'자극 중 EEG를 얻는 가장 검증된 구성이에요(Schaeffer 2026).'},' ',{t:'반송파는 15 kHz였다.',g:'높은 반송파로 반송파 효과와 아티팩트를 함께 줄였어요.'},' ',{t:'강도는 5 mA zero-to-peak로 명시했다.',g:'단위 기준을 밝혀 재현과 안전성 비교가 가능해요.'},' ',{t:'반송파 단독 대조군은 7명이었다(TI군 21명).',f:'n',w:'핵심 대조군이 7명뿐이라 두 군 비교가 불안정해요. 저자도 한계로 적어야 할 부분이에요.'},' ','전체 모집 예정 인원 중 일부를 본 중간 분석이다.']],
+ ['결과',['자극 중 서파 활동이 증가했고 반송파 단독보다 컸다. ','밤 전체 수면 구조는 변하지 않았다.']],
+ ['결론',[{t:'따라서 TIS는 수면의 질을 높이는 치료법으로 확정되었다.',f:'over',w:'서파 활동은 대리 지표이고 밤 전체 수면 구조는 그대로였어요. 게다가 중간 분석이라 "확정"이라고 할 수 없어요.'}]]]},
+{n:'심사위원장',boss:true,d:'긴 논문, 결함 8개, 180초, 실수는 3번까지. 지금까지 배운 걸 모두 써 보세요.',title:'시상하핵 TIS는 파킨슨병에서 DBS를 대체할 수 있다',au:'가상 운동장애 센터 · 연습용',
+ sec:[['방법',[{t:'외재화 DBS 리드를 가진 파킨슨병 환자 10명이 참여했다.',f:'n',w:'DBS와 비교해 "대체"를 주장하기에는 10명이 너무 적어요.'},' ',{t:'반송파는 1.3 kHz, Δf는 130 Hz였다.',f:'lowc',w:'1.3 kHz 반송파는 그 자체로 효과를 낼 수 있어요. 해마 연구에서 1 kHz 반송파만으로도 간질파가 줄었어요.'},' ',{t:'Δf=0 조건은 두지 않았다.',f:'sham',w:'낮은 반송파를 쓰면서 반송파 대조까지 없으니, 130 Hz 포락선 효과인지 알 수 없어요.'},' ',{t:'자극 강도는 "3 mA"로 보고했다.',f:'unit',w:'peak-to-peak인지 아닌지에 따라 두 배 차이가 나요.'},' ',{t:'환자 MRI 없이 표준 몽타주를 모두에게 썼다.',f:'anat',w:'시상하핵은 작은 심부 표적이라 개인 해부 차이에 특히 민감해요.'},' ',{t:'STN LFP는 자극이 끝난 직후 60초 구간을 분석했다.',g:'자극 중 아티팩트를 피하려고 자극 직후 구간을 분석했어요. 실제 연구(Lamoš 2025)도 이렇게 했어요.'}]],
+ ['평가',[{t:'UPDRS 운동 점수는 조건을 아는 신경과 의사가 평가했다.',f:'blind',w:'평가자가 조건을 알면 점수에 기대가 섞여요. 평가자 맹검이 필요해요.'},' ',{t:'UPDRS 하위 항목 12개 중 떨림 점수만 유의하게 좋아졌다(p = 0.04, 보정 없음).',f:'multi',w:'12개 하위 항목을 보정 없이 검정해 하나만 유의했어요. 우연일 가능성이 커요.'},' ','STN 베타 power는 자극 직후 감소했다.']],
+ ['결론',[{t:'따라서 TIS는 수술 없이 DBS를 대체할 수 있다.',f:'over',w:'3분 자극 직후의 단기 변화로 만성 치료인 DBS 대체를 주장했어요. 실제 연구도 자극 직후 효과가 약 2분 갔다고 보고했어요.'}]]]}];
+
+let SV={stars:CASES.map(()=>0),found:{}};
+try{const s=JSON.parse(localStorage.getItem('paper_judge_v2')||'null');if(s){SV.stars=CASES.map((_,i)=>(s.stars||[])[i]||0);SV.found=s.found||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('paper_judge_v2',JSON.stringify(SV))}catch(e){}};
+
+/* ================= 도구 ================= */
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stars=n=>[0,1,2].map(i=>i<n?'★':'<span class="e">★</span>').join('');
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z" fill="#FFD966" stroke="#C99A1E" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const STAR0=STAR.replace('#FFD966','#EADFD2').replace('#C99A1E','#D3C5B5');
+const NURO=(m='happy',s=48)=>`<svg width="${s}" height="${s}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#FF9EB1" stroke="#3D2F5C" stroke-width="2"/><circle cx="13" cy="16" r="2" fill="#3D2F5C"/><circle cx="23" cy="16" r="2" fill="#3D2F5C"/><circle cx="10" cy="21" r="2" fill="#FF7A95"/><circle cx="26" cy="21" r="2" fill="#FF7A95"/><path d="${m==='happy'?'M13 22 Q18 27 23 22':'M13 25 Q18 21 23 25'}" fill="none" stroke="#3D2F5C" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const BACK='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#3D2F5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const HOMEIC='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="#FFD966" stroke="#3D2F5C" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const ICON=k=>`<span class="ic" style="background:${F[k].c}">${F[k].n[0]}</span>`;
+let AC=null;
+function tone(f,d,type='triangle',w=0,v=.1){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SND={tap:()=>tone(620,.06,'triangle',0,.06),hit:()=>{tone(784,.1);tone(1175,.16,'triangle',.07)},ok:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',i*.09)),bad:()=>tone(220,.22,'sawtooth',0,.06)};
+function burst(x,y,n=30){const cols=['#FF8FA3','#FFD966','#7BD3A8','#7FB8FF','#C9B8FF'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='fx';const a=Math.random()*Math.PI*2,r=50+Math.random()*110;p.style.cssText=`left:${x}px;top:${y}px;background:${pick(cols)};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),850)}}
+let toastT=0;function toast(h){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=h;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),4200)}
+
+/* ================= 타이틀 ================= */
+function heroSVG(){
+ const lines=[[60,62,250],[60,82,300],[60,102,210],[60,132,280],[60,152,230],[60,172,300]];
+ return `<svg class="hero" viewBox="0 0 460 230" aria-hidden="true"><rect x="40" y="18" width="290" height="200" rx="14" fill="#fff" stroke="#3D2F5C" stroke-width="3"/><path d="M40,44 L330,44" stroke="#F0E2D0" stroke-width="2"/><rect x="236" y="26" width="84" height="12" rx="6" fill="#FFE4EA"/>${lines.map(([x,y,w])=>`<path d="M${x},${y} L${x+w-60},${y}" stroke="#D9CCE8" stroke-width="7" stroke-linecap="round"/>`).join('')}<path d="M56,82 L230,82" stroke="#F0507E" stroke-width="9" stroke-linecap="round" opacity=".35"/><path d="M56,172 L250,172" stroke="#F0507E" stroke-width="9" stroke-linecap="round" opacity=".35"/><path d="M256,72 q16,-4 22,10 q4,14 -12,16" fill="none" stroke="#E0405A" stroke-width="4" stroke-linecap="round"/><text x="300" y="186" font-family="Jua" font-size="34" fill="#E0405A">?!</text><g transform="translate(350,96) rotate(-35)"><rect x="-8" y="-60" width="16" height="96" rx="5" fill="#E0405A" stroke="#3D2F5C" stroke-width="3"/><path d="M-8,36 L0,54 L8,36 Z" fill="#FFE0B8" stroke="#3D2F5C" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(372,128) scale(2.2)">${NURO('happy',36).replace(/<svg[^>]*>|<\/svg>/g,'')}</g></svg>`;
+}
+function title(){
+ stopT();
+ const tot=SV.stars.reduce((a,b)=>a+b,0),fd=FK.filter(k=>SV.found[k]).length;
+ app.innerHTML=`<div class="title"><div class="row" style="justify-content:flex-start"><a class="icon" href="./index.html" aria-label="게임 고르기로">${HOMEIC}홈</a></div>${heroSVG()}<h1>이 논문 믿을 수 있나?</h1><p class="tag">편집장 뉴로가 맡긴 논문을 빨간 펜으로 심사해요!</p>
+<div class="row"><span class="chip">★ ${tot} / ${CASES.length*3}</span><span class="chip">결함 도감 ${fd} / ${FK.length}</span></div>
+<div class="how">
+<div class="card"><div class="ex">“건강한 대학생 12명이 참여했다.”</div><b>1. 수상한 문장을 눌러요</b><p>논문 속 문장은 모두 누를 수 있어요. 결함이 있어 보이는 문장을 골라요.</p></div>
+<div class="card"><div class="ex">${ICON('n')} 표본이 작음 &nbsp;${ICON('ctrl')} 대조군 없음</div><b>2. 결함 종류를 맞혀요</b><p>12가지 결함 중 무엇인지 골라요. 틀리거나 좋은 설계를 찍으면 실수가 쌓여요.</p></div>
+<div class="card"><div class="ex">심사 의견 1. [이월 효과] 두 방문 간격 2일…</div><b>3. 심사 의견서 완성</b><p>찾은 결함이 의견서에 쌓여요. 다 찾으면 심사 완료! 결함 도감도 채워져요.</p></div></div>
+<div class="row"><button class="btn p" data-a="list" style="min-width:200px">논문 고르기</button><button class="btn" data-a="dex" style="min-width:160px">결함 도감</button></div>
+<p class="note" style="margin-top:18px">게임 속 논문과 저자는 모두 연습용으로 꾸민 가상의 것이에요. 결함 설명의 근거는 실제 TIS·EEG 논문이에요.</p></div>`;
+}
+function list(){
+ stopT();
+ const open=i=>i===0||SV.stars[i-1]>0;
+ app.innerHTML=`<div class="top"><button class="icon" data-a="title" aria-label="처음으로">${BACK}</button><h2>논문 고르기</h2><span class="chip">★ ${SV.stars.reduce((a,b)=>a+b,0)} / ${CASES.length*3}</span></div>
+<div class="ms">${CASES.map((c,i)=>{const nf=c.sec.flatMap(s=>s[1]).filter(x=>x.f).length;return `<button class="mc ${c.boss?'boss':''}" data-m="${i}" ${open(i)?'':'disabled'}><span class="no">${c.boss?'보스':'논문 '+(i+1)}${open(i)?` · 결함 ${nf}개`:' · 잠김'}</span><b>${esc(c.n)}</b><span class="d">${esc(c.d)}</span><span class="st">${stars(SV.stars[i])}</span></button>`}).join('')}</div>`;
+}
+function dex(){
+ app.innerHTML=`<div class="top"><button class="icon" data-a="title" aria-label="처음으로">${BACK}</button><h2>결함 도감</h2><span class="chip">${FK.filter(k=>SV.found[k]).length} / ${FK.length}</span></div>
+<div class="dex">${FK.map(k=>SV.found[k]?`<div class="dc"><b>${ICON(k)}${esc(F[k].n)}</b><p>${esc(F[k].d)}</p><span class="note">근거: ${esc(F[k].ref)}</span></div>`:`<div class="dc lock"><b><span class="ic" style="background:#D9CCC0">?</span>???</b><p>심사에서 이 결함을 찾으면 열려요.</p></div>`).join('')}</div>`;
+}
+
+/* ================= 심사 ================= */
+let S=null,timer=0;
+function stopT(){clearInterval(timer);timer=0}
+function start(i){
+ stopT();
+ const C=CASES[i],ph=[];
+ C.sec.forEach(([h,arr])=>arr.forEach(x=>{if(typeof x==='string'){if(x.trim())ph.push({t:x})}else ph.push(x)}));
+ S={i,C,ph,state:ph.map(()=>''),mis:0,hint:false,log:[],left:C.boss?180:null,hearts:C.boss?3:null};
+ render();
+ if(C.boss)timer=setInterval(()=>{S.left--;const b=$('#tleft');if(b)b.textContent=S.left;if(S.left<=0){stopT();finish(true)}},1000);
+}
+const total=()=>S.ph.filter(p=>p.f).length,found=()=>S.ph.filter((p,k)=>p.f&&S.state[k]==='hit').length;
+function render(){
+ const C=S.C;let k=0;
+ const body=C.sec.map(([h,arr])=>`<h4>${esc(h)}</h4><p>${arr.map(x=>{if(typeof x==='string'&&!x.trim())return x;const id=k++,p=S.ph[id],st=S.state[id];
+  return `<span class="ph ${st}" data-p="${id}" ${st==='hit'||st==='ok'?'':'tabindex="0" role="button"'}>${esc(p.t)}${st==='hit'?`<sup>${esc(F[p.f].n)}</sup>`:''}</span>`}).join('')}</p>`).join('');
+ app.innerHTML=`<div class="top"><button class="icon" data-a="list" aria-label="논문 목록">${BACK}</button><h2>${C.boss?'보스: ':''}${esc(C.n)}</h2><button class="icon" data-a="dex2">결함 도감</button></div>
+<div class="play"><article class="paper" aria-label="가상 논문"><div class="jr"><span>Journal of Practice Neuromodulation · 2026</span><span class="fake">가상 논문</span></div><h3>${esc(C.title)}</h3><div class="au">${esc(C.au)}</div>${body}</article>
+<aside class="panel">
+${C.boss?`<div class="timer"><b>남은 시간 <span id="tleft">${S.left}</span>초</b><span style="flex:1"></span><span class="hearts" aria-label="남은 기회 ${S.hearts}번">${'♥'.repeat(S.hearts)}${'<span style="color:#5B4A7A">♥</span>'.repeat(3-S.hearts)}</span></div>`:''}
+<div class="card"><div class="counts"><div class="cnt"><b>${found()} / ${total()}</b><span>찾은 결함</span></div><div class="cnt ${S.mis?'bad':''}"><b>${S.mis}</b><span>실수</span></div><div class="cnt"><b class="st" style="font-size:20px">${stars(SV.stars[S.i])}</b><span>최고 기록</span></div></div>
+<p class="note" style="margin:8px 0 0">★ 결함 절반 이상 · ★★ 모두 찾고 실수 2번 이하 · ★★★ 모두 찾고 실수 0번</p></div>
+<div class="card rv"><h3>심사 의견서</h3><div class="rvl" id="rvl">${S.log.length?S.log.map((l,i)=>`<div class="rvi"><b>${i+1}. [${esc(F[l.f].n)}]</b><q>${esc(l.t)}</q>${esc(l.w)}</div>`).join(''):'<div class="empty">아직 의견이 없어요. 수상한 문장을 눌러 보세요.</div>'}</div></div>
+<div class="nuro"><span id="face">${NURO()}</span><div class="bub" id="say">${esc(S.say||(C.boss?'시간이 없어! 빨리 훑어봐!':'밑줄 친 문장을 눌러서 심사해 봐. 좋은 설계도 섞여 있어!'))}</div></div>
+<div class="row" style="justify-content:stretch"><button class="btn" data-a="hint" style="flex:1" ${S.hint||C.boss?'disabled':''} title="힌트를 쓰면 최대 ★★">힌트</button><button class="btn r" data-a="done" style="flex:2">심사 완료</button></div>
+</aside></div>`;
+ if(S.glow!=null){const g=app.querySelector(`[data-p="${S.glow}"]`);if(g)g.classList.add('glow')}
+}
+function openPhrase(id){
+ const p=S.ph[id];if(S.state[id]==='hit'||S.state[id]==='ok')return;SND.tap();
+ let opts=p.f?[p.f,...shuffle(FK.filter(k=>k!==p.f)).slice(0,3)]:shuffle(FK).slice(0,4);opts=shuffle(opts);
+ const o=document.createElement('div');o.className='over';
+ o.innerHTML=`<div class="sheet" role="dialog" aria-label="결함 고르기"><h3 class="j" style="font-size:22px">이 문장의 문제는?</h3><q>${esc(p.t)}</q><div class="opts">${opts.map(k=>`<button class="opt" data-f="${k}">${ICON(k)}${esc(F[k].n)}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" data-f="none" style="min-width:60%">문제없음 · 닫기</button></div></div>`;
+ document.body.appendChild(o);o.querySelector('.opt').focus();
+ o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==o)return;o.remove();if(!b||b.dataset.f==='none'){if(!p.f&&b){S.state[id]='ok';S.say=p.g?'좋은 설계를 알아봤구나! '+p.g:'맞아, 그 문장은 괜찮아.';render()}return}judge(id,b.dataset.f)});
+}
+function judge(id,f){
+ const p=S.ph[id];
+ if(p.f&&f===p.f){
+  S.state[id]='hit';S.log.push({f,t:p.t,w:p.w});const first=!SV.found[f];SV.found[f]=true;save();SND.hit();
+  if(S.glow===id)S.glow=null;
+  S.say=first?`새 결함 카드 「${F[f].n}」을 얻었어!`:pick(['정확해!','날카로운데?','좋은 지적이야!']);
+  render();const el=app.querySelector(`[data-p="${id}"]`);if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top,18)}
+  const rv=$('#rvl');if(rv)rv.scrollTop=rv.scrollHeight;
+  if(found()===total())setTimeout(()=>finish(false),500);
+  return;
+ }
+ S.mis++;SND.bad();
+ if(p.f){S.say='이 문장이 수상한 건 맞아. 그런데 다른 결함이야!';toast(`<b>결함 종류가 달라요.</b> 다시 눌러서 다른 종류를 골라 보세요.`)}
+ else if(p.g){S.state[id]='ok';S.say='앗, 그건 좋은 설계야!';toast(`<b>좋은 설계예요.</b> ${esc(p.g)}`)}
+ else{S.state[id]='ok';S.say='그 문장엔 문제가 없어.';toast('<b>문제없는 문장이에요.</b> 사실을 적은 문장이거나 결과 수치 그대로예요.')}
+ if(S.C.boss){S.hearts--;if(S.hearts<=0){render();stopT();return finish(true)}}
+ render();
+}
+function hint(){
+ if(S.hint)return;S.hint=true;const k=S.ph.findIndex((p,i)=>p.f&&S.state[i]!=='hit');
+ S.glow=k;S.say='반짝이는 문장을 다시 봐. (힌트를 써서 이번엔 최대 ★★)';render();
+}
+function finish(forced){
+ stopT();document.querySelectorAll('.toast').forEach(t=>t.remove());
+ const t=total(),fd=found(),r=fd/t,m=S.mis;
+ let n=0;if(r>=.5)n=1;if(fd===t&&m<=2)n=2;if(fd===t&&m===0)n=3;if(S.hint&&n>2)n=2;
+ if(S.C.boss&&forced&&fd<t)n=fd>=Math.ceil(t/2)?1:0;
+ SV.stars[S.i]=Math.max(SV.stars[S.i],n);save();if(n)SND.ok();else SND.bad();
+ S.ph.forEach((p,i)=>{if(p.f&&S.state[i]!=='hit')S.state[i]='miss'});render();
+ const nextOpen=S.i+1<CASES.length&&n>0;
+ const o=document.createElement('div');o.className='over';
+ o.innerHTML=`<div class="modal" role="dialog" aria-label="심사 결과"><h2>${n===3?'완벽한 심사!':n?'심사 완료!':S.C.boss&&S.left<=0?'시간 끝!':'다시 도전!'}</h2><div class="bigst">${[0,1,2].map(k=>(k<n?STAR:STAR0).replace('<svg ',`<svg style="animation-delay:${.15+k*.25}s" `)).join('')}</div>
+<p style="margin:0">결함 <b>${fd} / ${t}</b> 찾음 · 실수 <b>${m}</b>번${S.hint?' · 힌트 사용':''}</p>
+<div class="res">${S.ph.filter(p=>p.f).map(p=>{const ok=S.log.some(l=>l.t===p.t);return `<div class="${ok?'y':'n'}"><b>${ok?'찾음':'놓침'} · ${esc(F[p.f].n)}</b><br>“${esc(p.t)}”<br>${esc(p.w)}</div>`}).join('')}</div>
+<p class="note" style="margin:10px 0 0">놓친 문장은 논문에 노란색으로 표시돼요.</p>
+<div class="row" style="margin-top:16px"><button class="btn" data-a="again">다시 심사</button>${nextOpen?`<button class="btn p" data-a="next">다음 논문</button>`:''}<button class="btn" data-a="list">목록</button></div></div>`;
+ document.body.appendChild(o);if(n)burst(innerWidth/2,innerHeight/3);
+ o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;o.remove();if(b.dataset.a==='next')start(S.i+1);else if(b.dataset.a==='again')start(S.i);else list()});
+}
+
+/* ================= 이벤트 ================= */
+app.addEventListener('click',e=>{
+ const p=e.target.closest('.ph');if(p&&S&&!document.querySelector('.over')){openPhrase(+p.dataset.p);return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m!=null){SND.tap();start(+b.dataset.m);return}
+ const a=b.dataset.a;
+ if(a==='title')title();else if(a==='list'){SND.tap();S=null;list()}else if(a==='dex'){SND.tap();dex()}
+ else if(a==='dex2'){const o=document.createElement('div');o.className='over';o.innerHTML=`<div class="modal" style="text-align:left"><h2 style="text-align:center;font-size:28px">결함 12종</h2><div class="res">${FK.map(k=>`<div style="background:#FFFBF5"><b>${esc(F[k].n)}</b><br>${SV.found[k]?esc(F[k].d):'아직 못 찾은 결함이에요. 이름만 보고 추리해 보세요.'}</div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn p">닫기</button></div></div>`;document.body.appendChild(o);o.addEventListener('click',ev=>{if(ev.target===o||ev.target.closest('button'))o.remove()})}
+ else if(a==='hint')hint();else if(a==='done')finish(false);
+});
+app.addEventListener('keydown',e=>{const p=e.target.closest('.ph');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPhrase(+p.dataset.p)}});
+title();
+}
+</script>
+<script src="pwa_v2.js"></script>
+</body>
+</html>
